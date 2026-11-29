@@ -26,11 +26,20 @@
                     </asp:TextBox>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-4 mb-3 position-relative">
                     <label class="form-label">Cliente</label>
                     <asp:TextBox ID="txtCliente" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el cliente">
+                        CssClass="form-control"
+                        placeholder="Escriba o elija un cliente..."
+                        autocomplete="off"
+                        onfocus="abrirListaClientes()"
+                        oninput="filtrarListaClientes()">
                     </asp:TextBox>
+
+                    <div id="listaDesplegableClientes"
+                         class="list-group position-absolute w-100 shadow bg-white"
+                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+                    </div>
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -40,11 +49,20 @@
                     </asp:TextBox>
                 </div>
 
-                <div class="col-md-4 mb-3">
+              <div class="col-md-4 mb-3 position-relative">
                     <label class="form-label">Producto</label>
                     <asp:TextBox ID="txtProducto" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el producto">
+                        CssClass="form-control"
+                        placeholder="Escriba o elija un producto..."
+                        autocomplete="off"
+                        onfocus="abrirListaProductos()"
+                        oninput="filtrarListaProductos()">
                     </asp:TextBox>
+
+                    <div id="listaDesplegableProductos"
+                         class="list-group position-absolute w-100 shadow bg-white"
+                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+                    </div>
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -150,5 +168,139 @@
         </asp:GridView>
 
     </main>
+
+    <script type="text/javascript">
+        let clientesDisponibles = [];
+
+        function renderizarClientes(texto = "") {
+            const lista = document.getElementById("listaDesplegableClientes");
+            const input = document.getElementById("<%= txtCliente.ClientID %>");
+            if (!lista || !input) return;
+
+            const q = texto.trim().toLowerCase();
+            lista.innerHTML = "";
+
+            const filtrados = clientesDisponibles.filter(c =>
+                (c.nombre && c.nombre.toLowerCase().includes(q)) ||
+                (c.cuit && c.cuit.toLowerCase().includes(q))
+            );
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `<div class="list-group-item text-muted small">Sin clientes coincidentes</div>`;
+                return;
+            }
+
+            filtrados.forEach(c => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "list-group-item list-group-item-action text-start py-2";
+                btn.innerHTML = `
+                    <div class="fw-semibold">${c.nombre}</div>
+                    <small class="text-muted">CUIT: ${c.cuit}</small>
+                `;
+                btn.onclick = function () {
+                    input.value = c.nombre;
+                    lista.style.display = "none";
+                };
+                lista.appendChild(btn);
+            });
+        }
+
+        function abrirListaClientes() {
+            const input = document.getElementById("<%= txtCliente.ClientID %>");
+            const lista = document.getElementById("listaDesplegableClientes");
+            if (!input || !lista) return;
+
+            renderizarClientes(input.value);
+            lista.style.display = "block";
+        }
+
+        function filtrarListaClientes() {
+            const input = document.getElementById("<%= txtCliente.ClientID %>");
+            const lista = document.getElementById("listaDesplegableClientes");
+            if (!input || !lista) return;
+
+            renderizarClientes(input.value);
+            lista.style.display = "block";
+        }
+
+        document.addEventListener("click", function (e) {
+            const input = document.getElementById("<%= txtCliente.ClientID %>");
+            const lista = document.getElementById("listaDesplegableClientes");
+            if (!input || !lista) return;
+
+            if (!input.contains(e.target) && !lista.contains(e.target)) {
+                lista.style.display = "none";
+            }
+        });
+
+        let productosDisponibles = [];
+
+        function renderizarProductos(texto = "") {
+            const lista = document.getElementById("listaDesplegableProductos");
+            const input = document.getElementById("<%= txtProducto.ClientID %>");
+            const txtPrecio = document.getElementById("<%= txtPrecioUnitario.ClientID %>");
+            if (!lista || !input) return;
+
+            const q = texto.trim().toLowerCase();
+            lista.innerHTML = "";
+
+            const filtrados = productosDisponibles.filter(p =>
+                (p.nombre && p.nombre.toLowerCase().includes(q)) ||
+                (p.codigo && p.codigo.toLowerCase().includes(q))
+            );
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `<div class="list-group-item text-muted small">Sin productos coincidentes</div>`;
+                return;
+            }
+
+            filtrados.forEach(p => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "list-group-item list-group-item-action text-start py-2";
+                btn.innerHTML = `
+                    <div class="fw-semibold">${p.nombre}</div>
+                    <small class="text-muted">${p.codigo ? "Cód: " + p.codigo : ""}</small>
+                `;
+                btn.onclick = function () {
+                    input.value = p.nombre;
+                    if (txtPrecio && typeof p.precio !== "undefined") {
+                        txtPrecio.value = p.precio;
+                    }
+                    lista.style.display = "none";
+                };
+                lista.appendChild(btn);
+            });
+        }
+
+        function abrirListaProductos() {
+            const input = document.getElementById("<%= txtProducto.ClientID %>");
+            const lista = document.getElementById("listaDesplegableProductos");
+            if (!input || !lista) return;
+
+            renderizarProductos(input.value);
+            lista.style.display = "block";
+        }
+
+        function filtrarListaProductos() {
+            const input = document.getElementById("<%= txtProducto.ClientID %>");
+            const lista = document.getElementById("listaDesplegableProductos");
+            if (!input || !lista) return;
+
+            renderizarProductos(input.value);
+            lista.style.display = "block";
+        }
+
+        document.addEventListener("click", function (e) {
+            const input = document.getElementById("<%= txtProducto.ClientID %>");
+            const lista = document.getElementById("listaDesplegableProductos");
+            if (!input || !lista) return;
+
+            if (!input.contains(e.target) && !lista.contains(e.target)) {
+                lista.style.display = "none";
+            }
+        });
+    </script>
 
 </asp:Content>

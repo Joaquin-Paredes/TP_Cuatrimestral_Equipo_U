@@ -43,17 +43,41 @@
                         Display="Dynamic" />
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-4 mb-3 position-relative">
                     <label class="form-label">Marca</label>
+                    <input type="text" id="txtBuscarMarca"
+                        class="form-control"
+                        placeholder="Escriba o elija una marca..."
+                        autocomplete="off"
+                        onfocus="abrirListaMarcas()"
+                        oninput="filtrarListaMarcas()" />
+
+                    <div id="listaDesplegableMarcas"
+                         class="list-group position-absolute w-100 shadow bg-white"
+                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+                    </div>
+
                     <asp:DropDownList ID="ddlMarca" runat="server"
-                        CssClass="form-control">
+                        CssClass="d-none">
                     </asp:DropDownList>
                 </div>
 
-                <div class="col-md-4 mb-3">
+                <div class="col-md-4 mb-3 position-relative">
                     <label class="form-label">Categoría</label>
+                    <input type="text" id="txtBuscarCategoria"
+                        class="form-control"
+                        placeholder="Escriba o elija una categoría..."
+                        autocomplete="off"
+                        onfocus="abrirListaCategorias()"
+                        oninput="filtrarListaCategorias()" />
+
+                    <div id="listaDesplegableCategorias"
+                         class="list-group position-absolute w-100 shadow bg-white"
+                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+                    </div>
+
                     <asp:DropDownList ID="ddlCategoria" runat="server"
-                        CssClass="form-control">
+                        CssClass="d-none">
                     </asp:DropDownList>
                 </div>
 
@@ -307,5 +331,152 @@
         }
     });
 </script>
+
+    <script type="text/javascript">
+        let marcasDisponibles = [];
+        let categoriasDisponibles = [];
+
+        function sincronizarInputsDesdeSelect() {
+            const ddlM = document.getElementById("<%= ddlMarca.ClientID %>");
+            const txtM = document.getElementById("txtBuscarMarca");
+            if (ddlM && txtM) {
+                const optM = ddlM.options[ddlM.selectedIndex];
+                txtM.value = (optM && optM.value) ? optM.text : "";
+            }
+
+            const ddlC = document.getElementById("<%= ddlCategoria.ClientID %>");
+            const txtC = document.getElementById("txtBuscarCategoria");
+            if (ddlC && txtC) {
+                const optC = ddlC.options[ddlC.selectedIndex];
+                txtC.value = (optC && optC.value) ? optC.text : "";
+            }
+        }
+
+        window.addEventListener("load", sincronizarInputsDesdeSelect);
+
+        function renderizarMarcas(texto = "") {
+            const lista = document.getElementById("listaDesplegableMarcas");
+            const input = document.getElementById("txtBuscarMarca");
+            const ddl = document.getElementById("<%= ddlMarca.ClientID %>");
+            if (!lista || !input || !ddl) return;
+
+            const q = texto.trim().toLowerCase();
+            lista.innerHTML = "";
+
+            const filtrados = marcasDisponibles.filter(m =>
+                (m.nombre && m.nombre.toLowerCase().includes(q)) ||
+                (m.codigo && m.codigo.toLowerCase().includes(q))
+            );
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `<div class="list-group-item text-muted small">Sin marcas coincidentes</div>`;
+                return;
+            }
+
+            filtrados.forEach(m => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "list-group-item list-group-item-action text-start py-2";
+                btn.innerHTML = `
+                    <div class="fw-semibold">${m.nombre}</div>
+                    <small class="text-muted">${m.codigo ? "Cód: " + m.codigo : ""}</small>
+                `;
+                btn.onclick = function () {
+                    input.value = m.nombre;
+                    ddl.value = m.codigo;
+                    lista.style.display = "none";
+                };
+                lista.appendChild(btn);
+            });
+        }
+
+        function abrirListaMarcas() {
+            const input = document.getElementById("txtBuscarMarca");
+            const lista = document.getElementById("listaDesplegableMarcas");
+            if (!input || !lista) return;
+            renderizarMarcas(input.value);
+            lista.style.display = "block";
+        }
+
+        function filtrarListaMarcas() {
+            const input = document.getElementById("txtBuscarMarca");
+            const lista = document.getElementById("listaDesplegableMarcas");
+            const ddl = document.getElementById("<%= ddlMarca.ClientID %>");
+            if (!input || !lista) return;
+
+            if (ddl && !input.value.trim()) ddl.value = "";
+            renderizarMarcas(input.value);
+            lista.style.display = "block";
+        }
+
+        function renderizarCategorias(texto = "") {
+            const lista = document.getElementById("listaDesplegableCategorias");
+            const input = document.getElementById("txtBuscarCategoria");
+            const ddl = document.getElementById("<%= ddlCategoria.ClientID %>");
+            if (!lista || !input || !ddl) return;
+
+            const q = texto.trim().toLowerCase();
+            lista.innerHTML = "";
+
+            const filtrados = categoriasDisponibles.filter(c =>
+                (c.nombre && c.nombre.toLowerCase().includes(q)) ||
+                (c.codigo && c.codigo.toLowerCase().includes(q))
+            );
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `<div class="list-group-item text-muted small">Sin categorías coincidentes</div>`;
+                return;
+            }
+
+            filtrados.forEach(c => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "list-group-item list-group-item-action text-start py-2";
+                btn.innerHTML = `
+                    <div class="fw-semibold">${c.nombre}</div>
+                    <small class="text-muted">${c.codigo ? "Cód: " + c.codigo : ""}</small>
+                `;
+                btn.onclick = function () {
+                    input.value = c.nombre;
+                    ddl.value = c.codigo;
+                    lista.style.display = "none";
+                };
+                lista.appendChild(btn);
+            });
+        }
+
+        function abrirListaCategorias() {
+            const input = document.getElementById("txtBuscarCategoria");
+            const lista = document.getElementById("listaDesplegableCategorias");
+            if (!input || !lista) return;
+            renderizarCategorias(input.value);
+            lista.style.display = "block";
+        }
+
+        function filtrarListaCategorias() {
+            const input = document.getElementById("txtBuscarCategoria");
+            const lista = document.getElementById("listaDesplegableCategorias");
+            const ddl = document.getElementById("<%= ddlCategoria.ClientID %>");
+            if (!input || !lista) return;
+
+            if (ddl && !input.value.trim()) ddl.value = "";
+            renderizarCategorias(input.value);
+            lista.style.display = "block";
+        }
+
+        document.addEventListener("click", function (e) {
+            const txtM = document.getElementById("txtBuscarMarca");
+            const lisM = document.getElementById("listaDesplegableMarcas");
+            if (txtM && lisM && !txtM.contains(e.target) && !lisM.contains(e.target)) {
+                lisM.style.display = "none";
+            }
+
+            const txtC = document.getElementById("txtBuscarCategoria");
+            const lisC = document.getElementById("listaDesplegableCategorias");
+            if (txtC && lisC && !txtC.contains(e.target) && !lisC.contains(e.target)) {
+                lisC.style.display = "none";
+            }
+        });
+    </script>
 
 </asp:Content>

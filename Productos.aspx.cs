@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
@@ -13,11 +15,23 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            CargarDesplegables();
             if (!IsPostBack)
-            {
-                CargarDesplegables();
+            {       
                 CargarGrilla();
             }
+        }
+
+        private class CatalogoItem
+        {
+            public string Codigo { get; set; }
+            public string Nombre { get; set; }
+        }
+
+        private string EscapeJs(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return "";
+            return texto.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "");
         }
 
         private void CargarDesplegables()
@@ -27,44 +41,78 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             using (SqlConnection conn = new SqlConnection(connString))
             {
                 SqlDataAdapter daMarcas = new SqlDataAdapter(
-                    "SELECT Codigo, Nombre FROM Marcas ORDER BY Nombre", conn);
+                    "SELECT Codigo, Nombre FROM Marcas WHERE Estado = 1 OR Estado IS NULL ORDER BY Nombre", conn);
 
                 DataTable dtMarcas = new DataTable();
                 daMarcas.Fill(dtMarcas);
+
+                string marcaSel = ddlMarca.SelectedValue;
+                string filtroMarcaSel = ddlFiltroMarca.SelectedValue;
 
                 ddlMarca.DataSource = dtMarcas;
                 ddlMarca.DataTextField = "Nombre";
                 ddlMarca.DataValueField = "Codigo";
                 ddlMarca.DataBind();
-
                 ddlMarca.Items.Insert(0, new ListItem("Seleccione una marca", ""));
+                if (!string.IsNullOrEmpty(marcaSel) && ddlMarca.Items.FindByValue(marcaSel) != null)
+                    ddlMarca.SelectedValue = marcaSel;
 
                 ddlFiltroMarca.DataSource = dtMarcas;
                 ddlFiltroMarca.DataTextField = "Nombre";
                 ddlFiltroMarca.DataValueField = "Codigo";
                 ddlFiltroMarca.DataBind();
-
                 ddlFiltroMarca.Items.Insert(0, new ListItem("Todas las marcas", ""));
+                if (!string.IsNullOrEmpty(filtroMarcaSel) && ddlFiltroMarca.Items.FindByValue(filtroMarcaSel) != null)
+                    ddlFiltroMarca.SelectedValue = filtroMarcaSel;
+
+                List<CatalogoItem> marcasLista = dtMarcas.AsEnumerable().Select(r => new CatalogoItem
+                {
+                    Codigo = r["Codigo"].ToString(),
+                    Nombre = r["Nombre"].ToString()
+                }).ToList();
+
+                var marcasJson = marcasLista.Select(m =>
+                    $"{{ codigo: \"{EscapeJs(m.Codigo)}\", nombre: \"{EscapeJs(m.Nombre)}\" }}"
+                );
+                ScriptManager.RegisterStartupScript(this, GetType(), "CargarMarcasJS",
+                    $"marcasDisponibles = [{string.Join(", ", marcasJson)}];", true);
 
                 SqlDataAdapter daCategorias = new SqlDataAdapter(
-                    "SELECT Codigo, Nombre FROM Categorias ORDER BY Nombre", conn);
+                    "SELECT Codigo, Nombre FROM Categorias WHERE Estado = 1 OR Estado IS NULL ORDER BY Nombre", conn);
 
                 DataTable dtCategorias = new DataTable();
                 daCategorias.Fill(dtCategorias);
+
+                string catSel = ddlCategoria.SelectedValue;
+                string filtroCatSel = ddlFiltroCategoria.SelectedValue;
 
                 ddlCategoria.DataSource = dtCategorias;
                 ddlCategoria.DataTextField = "Nombre";
                 ddlCategoria.DataValueField = "Codigo";
                 ddlCategoria.DataBind();
-
                 ddlCategoria.Items.Insert(0, new ListItem("Seleccione una categoría", ""));
+                if (!string.IsNullOrEmpty(catSel) && ddlCategoria.Items.FindByValue(catSel) != null)
+                    ddlCategoria.SelectedValue = catSel;
 
                 ddlFiltroCategoria.DataSource = dtCategorias;
                 ddlFiltroCategoria.DataTextField = "Nombre";
                 ddlFiltroCategoria.DataValueField = "Codigo";
                 ddlFiltroCategoria.DataBind();
-
                 ddlFiltroCategoria.Items.Insert(0, new ListItem("Todas las categorías", ""));
+                if (!string.IsNullOrEmpty(filtroCatSel) && ddlFiltroCategoria.Items.FindByValue(filtroCatSel) != null)
+                    ddlFiltroCategoria.SelectedValue = filtroCatSel;
+
+                List<CatalogoItem> categoriasLista = dtCategorias.AsEnumerable().Select(r => new CatalogoItem
+                {
+                    Codigo = r["Codigo"].ToString(),
+                    Nombre = r["Nombre"].ToString()
+                }).ToList();
+
+                var categoriasJson = categoriasLista.Select(c =>
+                    $"{{ codigo: \"{EscapeJs(c.Codigo)}\", nombre: \"{EscapeJs(c.Nombre)}\" }}"
+                );
+                ScriptManager.RegisterStartupScript(this, GetType(), "CargarCategoriasJS",
+                    $"categoriasDisponibles = [{string.Join(", ", categoriasJson)}];", true);
             }
         }
 
@@ -199,6 +247,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
                         if (ddlMarca.Items.FindByValue(marcaCodigo) != null)
                             ddlMarca.SelectedValue = marcaCodigo;
+                        ScriptManager.RegisterStartupScript(this, GetType(), "SyncCatalogosDetalle", "sincronizarInputsDesdeSelect();", true);
 
                         if (ddlCategoria.Items.FindByValue(categoriaCodigo) != null)
                             ddlCategoria.SelectedValue = categoriaCodigo;

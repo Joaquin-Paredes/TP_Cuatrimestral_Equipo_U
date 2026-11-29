@@ -1,10 +1,14 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Configuration;
 using System.Globalization;
+using System.Text;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
+using System.Linq;
 
 namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
@@ -35,11 +39,16 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            CargarClientesDesplegable();
+            CargarProductosDesplegable();
+
             if (!IsPostBack)
             {
                 txtFecha.Text = DateTime.Now.ToString("yyyy-MM-dd");
                 CargarCarrito();
+                CargarVentas();
             }
+        
         }
 
         private void CargarCarrito()
@@ -188,6 +197,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                     }
 
                     transaccion.Commit();
+                    CargarVentas();
 
                     MostrarMensaje("Venta registrada exitosamente.", true);
                     LimpiarPantallaVenta();
@@ -200,6 +210,145 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             }
         }
 
+        private class ClienteItem
+        {
+            public int Id { get; set; }
+            public string Nombre { get; set; }
+            public string Cuit { get; set; }
+        }
+
+        private class ProductoItem
+        {
+            public int Id { get; set; }
+            public string Nombre { get; set; }
+            public string Codigo { get; set; }
+            public decimal Precio { get; set; }
+        }
+
+        private string EscapeJs(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return "";
+            return texto.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "");
+        }
+
+        private List<ClienteItem> ObtenerClientes()
+        {
+            List<ClienteItem> lista = new List<ClienteItem>();
+            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string query = "SELECT NombreCompleto, CUIT FROM Clientes WHERE Estado = 1 ORDER BY NombreCompleto ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        int id = 1;
+                        while (reader.Read())
+                        {
+                            lista.Add(new ClienteItem
+                            {
+                                Id = id++,
+                                Nombre = reader["NombreCompleto"].ToString(),
+                                Cuit = reader["CUIT"].ToString()
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            return lista;
+        }
+
+        private void CargarClientesDesplegable()
+        {
+            var clientes = ObtenerClientes();
+
+            var itemsJson = clientes.Select(c =>
+                $"{{ id: {c.Id}, nombre: \"{EscapeJs(c.Nombre)}\", cuit: \"{EscapeJs(c.Cuit)}\" }}"
+            );
+
+            string script = $"clientesDisponibles = [{string.Join(", ", itemsJson)}];";
+            ScriptManager.RegisterStartupScript(this, GetType(), "CargarClientesJS", script, true);
+        }
+
+        private List<ProductoItem> ObtenerProductos()
+        {
+            List<ProductoItem> lista = new List<ProductoItem>();
+            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string query = "SELECT Id, Codigo, Nombre, Precio FROM Productos WHERE Estado = 1 ORDER BY Nombre ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            lista.Add(new ProductoItem
+                            {
+                                Id = Convert.ToInt32(reader["Id"]),
+                                Codigo = reader["Codigo"].ToString(),
+                                Nombre = reader["Nombre"].ToString(),
+                                Precio = reader["Precio"] != DBNull.Value ? Convert.ToDecimal(reader["Precio"]) : 0m
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            return lista;
+        }
+
+        private void CargarProductosDesplegable()
+        {
+            var productos = ObtenerProductos();
+
+            var itemsJson = productos.Select(p =>
+                $"{{ id: {p.Id}, nombre: \"{EscapeJs(p.Nombre)}\", codigo: \"{EscapeJs(p.Codigo)}\", precio: {p.Precio.ToString("0.##", CultureInfo.InvariantCulture)} }}"
+            );
+
+            string script = $"productosDisponibles = [{string.Join(", ", itemsJson)}];";
+            ScriptManager.RegisterStartupScript(this, GetType(), "CargarProductosJS", script, true);
+        }
+
+        private void CargarVentas()
+        {
+            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
+
+            using (SqlConnection conn = new SqlConnection(connString))
+            {
+                string query = @"
+            SELECT v.NumeroVenta,
+                   v.Fecha,
+                   v.Cliente,
+                   v.Vendedor,
+                   ISNULL(d.Producto, '') AS Producto,
+                   ISNULL(d.Cantidad, 0) AS Cantidad,
+                   ISNULL(d.PrecioUnitario, 0) AS PrecioUnitario,
+                   v.Total
+            FROM Ventas v
+            LEFT JOIN DetalleVenta d ON v.NumeroVenta = d.NumeroVenta
+            WHERE v.Estado = 1 OR v.Estado IS NULL
+            ORDER BY v.Fecha DESC, v.NumeroVenta DESC";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+
+                dgvVentas.DataSource = dt;
+                dgvVentas.DataBind();
+            }
+        }
         private void LimpiarPantallaVenta()
         {
             txtNumeroVenta.Text = "";

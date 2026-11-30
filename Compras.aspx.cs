@@ -1,17 +1,43 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Globalization;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Configuration;
-using System.Data.SqlClient;
-using System.Globalization;
+
 
 namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
     public partial class Compras : System.Web.UI.Page
     {
+  
+        private DataTable Carrito
+        {
+            get
+            {
+                if (Session["CarritoCompras"] == null)
+                {
+                    DataTable tabla = new DataTable();
+
+                    tabla.Columns.Add("Producto", typeof(string));
+                    tabla.Columns.Add("Cantidad", typeof(int));
+                    tabla.Columns.Add("PrecioUnitario", typeof(decimal));
+                    tabla.Columns.Add("Subtotal", typeof(decimal));
+
+                    Session["CarritoCompras"] = tabla;
+                }
+
+                return (DataTable)Session["CarritoCompras"];
+            }
+            set
+            {
+                Session["CarritoCompras"] = value;
+            }
+        }
         private class CompraItem
         {
             public string NumeroCompra { get; set; }
@@ -77,25 +103,132 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             if (!IsPostBack)
             {
                 txtFechaCompra.Text = DateTime.Now.ToString("yyyy-MM-dd");
+
+                CargarCarrito();
                 CargarGrilla();
             }
         }
 
+
         private void CargarGrilla()
         {
             string filtro = txtBuscarNombreDinamico.Text.Trim();
+
             var lista = ObtenerCompras();
 
             if (!string.IsNullOrEmpty(filtro))
             {
                 lista = lista.Where(c =>
-                    (!string.IsNullOrEmpty(c.ProveedorNombre) && c.ProveedorNombre.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0) ||
-                    (!string.IsNullOrEmpty(c.ProductoNombre) && c.ProductoNombre.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0)
+                    (!string.IsNullOrEmpty(c.ProveedorNombre) &&
+                     c.ProveedorNombre.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0) ||
+
+                    (!string.IsNullOrEmpty(c.ProductoNombre) &&
+                     c.ProductoNombre.IndexOf(filtro, StringComparison.OrdinalIgnoreCase) >= 0)
                 ).ToList();
             }
 
             dgvCompras.DataSource = lista;
             dgvCompras.DataBind();
+        }
+
+     
+        private void CargarCarrito()
+        {
+            dgvCarrito.DataSource = Carrito;
+            dgvCarrito.DataBind();
+
+            ActualizarTotal();
+        }
+
+     
+        private void ActualizarTotal()
+        {
+            decimal total = 0;
+
+            foreach (DataRow fila in Carrito.Rows)
+            {
+                total += Convert.ToDecimal(fila["Subtotal"]);
+            }
+
+            txtTotalCompra.Text = total.ToString("N2", CultureInfo.CurrentCulture);
+        }
+
+        
+        protected void btnAgregarProducto_Click(object sender, EventArgs e)
+        {
+            string producto = txtProducto.Text.Trim();
+
+            int cantidad;
+            decimal precio;
+
+            if (string.IsNullOrWhiteSpace(producto))
+            {
+                MostrarMensaje("Debe ingresar un producto.", false);
+                return;
+            }
+
+            if (!int.TryParse(txtCantidad.Text.Trim(), out cantidad) || cantidad <= 0)
+            {
+                MostrarMensaje("Ingrese una cantidad válida.", false);
+                return;
+            }
+
+            if (!decimal.TryParse(txtPrecioUnitario.Text.Trim(),
+                NumberStyles.Number, CultureInfo.CurrentCulture, out precio) &&
+                !decimal.TryParse(txtPrecioUnitario.Text.Trim(),
+                NumberStyles.Number, CultureInfo.InvariantCulture, out precio))
+            {
+                MostrarMensaje("Ingrese un costo unitario válido.", false);
+                return;
+            }
+
+            if (precio < 0)
+            {
+                MostrarMensaje("El costo no puede ser negativo.", false);
+                return;
+            }
+
+            decimal subtotal = cantidad * precio;
+
+            DataTable tabla = Carrito;
+
+            DataRow nuevaFila = tabla.NewRow();
+
+            nuevaFila["Producto"] = producto;
+            nuevaFila["Cantidad"] = cantidad;
+            nuevaFila["PrecioUnitario"] = precio;
+            nuevaFila["Subtotal"] = subtotal;
+
+            tabla.Rows.Add(nuevaFila);
+
+            Carrito = tabla;
+
+            CargarCarrito();
+
+            txtProducto.Text = "";
+            txtCantidad.Text = "";
+            txtPrecioUnitario.Text = "";
+
+            MostrarMensaje("Producto agregado al carrito correctamente.", true);
+        }
+
+       
+        protected void dgvCarrito_RowDeleting(object sender, GridViewDeleteEventArgs e)
+        {
+            DataTable tabla = Carrito;
+
+            if (e.RowIndex >= 0 && e.RowIndex < tabla.Rows.Count)
+            {
+                tabla.Rows.RemoveAt(e.RowIndex);
+
+                Carrito = tabla;
+
+                CargarCarrito();
+
+                MostrarMensaje("Producto eliminado del carrito.", true);
+            }
+
+            e.Cancel = true;
         }
 
         protected void txtBuscarNombreDinamico_TextChanged(object sender, EventArgs e)
@@ -140,87 +273,120 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             pnlDetalleCompra.Visible = true;
         }
 
-        protected void btnRegistrarCompra_Click(object sender, EventArgs e)
+protected void btnRegistrarCompra_Click(object sender, EventArgs e)
+{
+    string numeroCompra = txtNumeroCompra.Text.Trim();
+string proveedor = txtProveedor.Text.Trim();
+
+DateTime fecha;
+
+if (string.IsNullOrWhiteSpace(numeroCompra) ||
+    string.IsNullOrWhiteSpace(proveedor))
+{
+    MostrarMensaje("El número de compra y el proveedor son obligatorios.", false);
+    return;
+}
+
+if (Carrito.Rows.Count == 0)
+{
+    MostrarMensaje("El carrito está vacío. Agregue productos antes de registrar la compra.", false);
+    return;
+}
+
+if (!DateTime.TryParseExact(
+    txtFechaCompra.Text,
+    "yyyy-MM-dd",
+    CultureInfo.InvariantCulture,
+    DateTimeStyles.None,
+    out fecha))
+{
+    MostrarMensaje("Ingrese una fecha válida.", false);
+    return;
+}
+
+
+decimal total = 0;
+
+foreach (DataRow fila in Carrito.Rows)
+{
+    total += Convert.ToDecimal(fila["Subtotal"]);
+}
+
+txtTotalCompra.Text = total.ToString("N2", CultureInfo.CurrentCulture);
+
+string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
+
+using (SqlConnection conn = new SqlConnection(connString))
+{
+    conn.Open();
+
+    using (SqlTransaction transaccion = conn.BeginTransaction())
+    {
+        try
         {
-            string numeroCompra = txtNumeroCompra.Text.Trim();
-            string proveedor = txtProveedor.Text.Trim();
-            string producto = txtProducto.Text.Trim();
-            DateTime fecha;
-            int cantidad;
-            decimal precio;
+        
+            string queryCompra = @"
+                    INSERT INTO dbo.Compras
+                    (NumeroCompra, Fecha, Proveedor, Total)
+                    VALUES
+                    (@NumeroCompra, @Fecha, @Proveedor, @Total)";
 
-            if (string.IsNullOrWhiteSpace(numeroCompra) || string.IsNullOrWhiteSpace(proveedor) || string.IsNullOrWhiteSpace(producto))
+            SqlCommand cmdCompra = new SqlCommand(
+                queryCompra, conn, transaccion);
+
+            cmdCompra.Parameters.AddWithValue("@NumeroCompra", numeroCompra);
+            cmdCompra.Parameters.AddWithValue("@Fecha", fecha);
+            cmdCompra.Parameters.AddWithValue("@Proveedor", proveedor);
+            cmdCompra.Parameters.AddWithValue("@Total", total);
+
+            cmdCompra.ExecuteNonQuery();
+
+         
+            string queryDetalle = @"
+                    INSERT INTO dbo.DetalleCompra
+                    (NumeroCompra, Producto, Cantidad, PrecioUnitario, Subtotal)
+                    VALUES
+                    (@NumeroCompra, @Producto, @Cantidad, @PrecioUnitario, @Subtotal)";
+
+            foreach (DataRow fila in Carrito.Rows)
             {
-                MostrarMensaje("El número de compra, el proveedor y el producto son obligatorios.", false);
-                return;
+                SqlCommand cmdDetalle = new SqlCommand(
+                    queryDetalle, conn, transaccion);
+
+                cmdDetalle.Parameters.AddWithValue("@NumeroCompra", numeroCompra);
+
+                cmdDetalle.Parameters.AddWithValue(
+                    "@Producto", fila["Producto"].ToString());
+
+                cmdDetalle.Parameters.AddWithValue(
+                    "@Cantidad", Convert.ToInt32(fila["Cantidad"]));
+
+                cmdDetalle.Parameters.AddWithValue(
+                    "@PrecioUnitario", Convert.ToDecimal(fila["PrecioUnitario"]));
+
+                cmdDetalle.Parameters.AddWithValue(
+                    "@Subtotal", Convert.ToDecimal(fila["Subtotal"]));
+
+                cmdDetalle.ExecuteNonQuery();
             }
 
-            if (!DateTime.TryParse(txtFechaCompra.Text, out fecha))
-            {
-                MostrarMensaje("Ingrese una fecha válida.", false);
-                return;
-            }
+            transaccion.Commit();
 
-            if (!int.TryParse(txtCantidad.Text.Trim(), out cantidad) || cantidad <= 0)
-            {
-                MostrarMensaje("Ingrese una cantidad válida.", false);
-                return;
-            }
+            MostrarMensaje("Compra registrada exitosamente.", true);
 
-            if (!decimal.TryParse(txtPrecioUnitario.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out precio) &&
-                !decimal.TryParse(txtPrecioUnitario.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out precio))
-            {
-                MostrarMensaje("Ingrese un precio unitario válido.", false);
-                return;
-            }
-
-            decimal total = cantidad * precio;
-            txtTotalCompra.Text = total.ToString("N2", CultureInfo.CurrentCulture);
-
-            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
-
-            using (SqlConnection conn = new SqlConnection(connString))
-            {
-                conn.Open();
-                SqlTransaction transaccion = conn.BeginTransaction();
-
-                try
-                {
-                    string queryCompra = @"
-                        INSERT INTO Compras (NumeroCompra, Fecha, Proveedor, Total)
-                        VALUES (@NumeroCompra, @Fecha, @Proveedor, @Total)";
-
-                    SqlCommand cmdCompra = new SqlCommand(queryCompra, conn, transaccion);
-                    cmdCompra.Parameters.AddWithValue("@NumeroCompra", numeroCompra);
-                    cmdCompra.Parameters.AddWithValue("@Fecha", fecha);
-                    cmdCompra.Parameters.AddWithValue("@Proveedor", proveedor);
-                    cmdCompra.Parameters.AddWithValue("@Total", total);
-                    cmdCompra.ExecuteNonQuery();
-
-                    string queryDetalle = @"
-                        INSERT INTO DetalleCompra (NumeroCompra, Producto, Cantidad, PrecioUnitario, Subtotal)
-                        VALUES (@NumeroCompra, @Producto, @Cantidad, @PrecioUnitario, @Subtotal)";
-
-                    SqlCommand cmdDetalle = new SqlCommand(queryDetalle, conn, transaccion);
-                    cmdDetalle.Parameters.AddWithValue("@NumeroCompra", numeroCompra);
-                    cmdDetalle.Parameters.AddWithValue("@Producto", producto);
-                    cmdDetalle.Parameters.AddWithValue("@Cantidad", cantidad);
-                    cmdDetalle.Parameters.AddWithValue("@PrecioUnitario", precio);
-                    cmdDetalle.Parameters.AddWithValue("@Subtotal", total);
-                    cmdDetalle.ExecuteNonQuery();
-
-                    transaccion.Commit();
-                    MostrarMensaje("Compra registrada exitosamente.", true);
-                    LimpiarCampos();
-                    CargarGrilla();
-                }
-                catch (Exception ex)
-                {
-                    transaccion.Rollback();
-                    MostrarMensaje("Error al registrar la compra: " + ex.Message, false);
-                }
-            }
+            LimpiarCampos();
+            CargarGrilla();
         }
+        catch (Exception ex)
+        {
+            transaccion.Rollback();
+
+            MostrarMensaje(
+                "Error al registrar la compra: " + ex.Message, false);
+        }
+    }
+}
+}
 
         protected void btnModificar_Click(object sender, EventArgs e)
         {
@@ -362,18 +528,22 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             MostrarMensaje("", true);
         }
 
-        private void LimpiarCampos()
-        {
-            txtNumeroCompra.Text = "";
-            txtFechaCompra.Text = DateTime.Now.ToString("yyyy-MM-dd");
-            txtProveedor.Text = "";
-            txtProducto.Text = "";
-            txtCantidad.Text = "";
-            txtPrecioUnitario.Text = "";
-            txtTotalCompra.Text = "";
-        }
+private void LimpiarCampos()
+{
+    txtNumeroCompra.Text = "";
+    txtFechaCompra.Text = DateTime.Now.ToString("yyyy-MM-dd");
+    txtProveedor.Text = "";
+    txtProducto.Text = "";
+    txtCantidad.Text = "";
+    txtPrecioUnitario.Text = "";
 
-        private void MostrarMensaje(string mensaje, bool correcto)
+   
+    Session.Remove("CarritoCompras");
+
+    CargarCarrito();
+}
+
+private void MostrarMensaje(string mensaje, bool correcto)
         {
             lblMensaje.Text = mensaje;
             lblMensaje.CssClass = correcto ? "fw-bold text-success" : "fw-bold text-danger";

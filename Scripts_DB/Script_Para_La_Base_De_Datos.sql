@@ -1,4 +1,4 @@
-CREATE DATABASE GestionComercioDB;
+iCREATE DATABASE GestionComercioDB;
 GO
 USE GestionComercioDB;
 GO

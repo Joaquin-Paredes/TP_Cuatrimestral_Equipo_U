@@ -5,86 +5,146 @@
     <main>
         <h2>Gestión de Compras</h2>
         <hr />
+           
+<div class="card p-4 mb-4">
 
-        <div class="card p-4 mb-4">
+    <h4>Datos de la Compra</h4>
 
-            <h4>Datos de la Compra</h4>
+    <div class="row">
 
-            <div class="row">
-
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Número de Compra</label>
-                    <asp:TextBox ID="txtNumeroCompra" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el número"></asp:TextBox>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Fecha</label>
-                    <asp:TextBox ID="txtFechaCompra" runat="server"
-                        TextMode="Date" CssClass="form-control"></asp:TextBox>
-                </div>
-
-                <div class="col-md-4 mb-3 position-relative">
-                    <label class="form-label">Proveedor</label>
-                    <asp:TextBox ID="txtProveedor" runat="server"
-                        CssClass="form-control"
-                        placeholder="Escriba o elija un proveedor..."
-                        autocomplete="off"
-                        onfocus="abrirListaProveedores()"
-                        oninput="filtrarListaProveedores()"></asp:TextBox>
-
-                    <div id="listaDesplegableProveedores"
-                         class="list-group position-absolute w-100 shadow bg-white"
-                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
-                    </div>
-                </div>
-
-                <div class="col-md-4 mb-3 position-relative">
-                    <label class="form-label">Producto</label>
-                    <asp:TextBox ID="txtProducto" runat="server"
-                        CssClass="form-control"
-                        placeholder="Escriba o elija un producto..."
-                        autocomplete="off"
-                        onfocus="abrirListaProductos()"
-                        oninput="filtrarListaProductos()"></asp:TextBox>
-
-                    <div id="listaDesplegableProductos"
-                         class="list-group position-absolute w-100 shadow bg-white"
-                         style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
-                    </div>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Cantidad</label>
-                    <asp:TextBox ID="txtCantidad" runat="server"
-                        CssClass="form-control" placeholder="Ingrese la cantidad"></asp:TextBox>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Precio Unitario</label>
-                    <asp:TextBox ID="txtPrecioUnitario" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el precio"></asp:TextBox>
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Total de la Compra</label>
-                    <asp:TextBox ID="txtTotalCompra" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el total"></asp:TextBox>
-                </div>
-
-            </div>
-
-            <asp:Label ID="lblMensaje" runat="server" CssClass="fw-bold"></asp:Label>
-
-            <div class="mt-2">
-                <asp:Button ID="btnRegistrarCompra" runat="server" Text="Registrar Compra" CssClass="btn btn-primary" OnClick="btnRegistrarCompra_Click" />
-                <asp:Button ID="btnModificar" runat="server" Text="Modificar" CssClass="btn btn-warning" OnClick="btnModificar_Click" />
-                <asp:Button ID="btnEliminar" runat="server" Text="Eliminar" CssClass="btn btn-danger" OnClick="btnEliminar_Click" />
-                <asp:Button ID="btnReactivar" runat="server" Text="Reactivar" CssClass="btn btn-success" OnClick="btnReactivar_Click" />
-                <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" CssClass="btn btn-secondary" OnClick="btnLimpiar_Click" />
-            </div>
-
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Número de Compra</label>
+            <asp:TextBox ID="txtNumeroCompra" runat="server"
+                CssClass="form-control" placeholder="Ingrese el número">
+            </asp:TextBox>
         </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Fecha</label>
+            <asp:TextBox ID="txtFechaCompra" runat="server"
+                TextMode="Date" CssClass="form-control">
+            </asp:TextBox>
+        </div>
+
+        <div class="col-md-4 mb-3 position-relative">
+            <label class="form-label">Proveedor</label>
+            <asp:TextBox ID="txtProveedor" runat="server"
+                CssClass="form-control"
+                placeholder="Escriba o elija un proveedor..."
+                autocomplete="off"
+                onfocus="abrirListaProveedores()"
+                oninput="filtrarListaProveedores()">
+            </asp:TextBox>
+
+            <div id="listaDesplegableProveedores"
+                class="list-group position-absolute w-100 shadow bg-white"
+                style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3 position-relative">
+            <label class="form-label">Producto</label>
+            <asp:TextBox ID="txtProducto" runat="server"
+                CssClass="form-control"
+                placeholder="Escriba o elija un producto..."
+                autocomplete="off"
+                onfocus="abrirListaProductos()"
+                oninput="filtrarListaProductos()">
+            </asp:TextBox>
+
+            <div id="listaDesplegableProductos"
+                class="list-group position-absolute w-100 shadow bg-white"
+                style="display: none; max-height: 220px; overflow-y: auto; z-index: 1050;">
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Cantidad</label>
+            <asp:TextBox ID="txtCantidad" runat="server"
+                CssClass="form-control" placeholder="Ingrese la cantidad">
+            </asp:TextBox>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Costo Unitario</label>
+            <asp:TextBox ID="txtPrecioUnitario" runat="server"
+                CssClass="form-control" placeholder="Ingrese el costo">
+            </asp:TextBox>
+        </div>
+
+    </div>
+
+    <div class="mt-2">
+        <asp:Button ID="btnAgregarProducto" runat="server"
+            Text="Agregar Producto al Carrito"
+            CssClass="btn btn-primary"
+            OnClick="btnAgregarProducto_Click" />
+    </div>
+
+    <asp:Label ID="lblMensaje" runat="server"
+        CssClass="fw-bold">
+    </asp:Label>
+
+</div>
+
+<div class="card p-4 mb-4">
+
+    <h4>Carrito Temporal de Productos</h4>
+
+    <asp:GridView ID="dgvCarrito" runat="server"
+        CssClass="table table-striped table-bordered"
+        AutoGenerateColumns="False"
+        ShowHeaderWhenEmpty="True"
+        EmptyDataText="Todavía no hay productos agregados al carrito."
+        OnRowDeleting="dgvCarrito_RowDeleting">
+
+        <Columns>
+            <asp:BoundField DataField="Producto" HeaderText="Producto" />
+            <asp:BoundField DataField="Cantidad" HeaderText="Cantidad" />
+            <asp:BoundField DataField="PrecioUnitario"
+                HeaderText="Costo Unitario" DataFormatString="{0:N2}" />
+            <asp:BoundField DataField="Subtotal"
+                HeaderText="Subtotal" DataFormatString="{0:N2}" />
+
+            <asp:CommandField ShowDeleteButton="True"
+                DeleteText="Quitar" HeaderText="Acción" />
+        </Columns>
+
+    </asp:GridView>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Total de la Compra</label>
+        <asp:TextBox ID="txtTotalCompra" runat="server"
+            CssClass="form-control" ReadOnly="true">
+        </asp:TextBox>
+    </div>
+
+    <div class="mt-2 d-flex align-items-center flex-wrap gap-2">
+
+        <asp:Button ID="btnRegistrarCompra" runat="server"
+            Text="Registrar Compra" CssClass="btn btn-success"
+            OnClick="btnRegistrarCompra_Click" />
+
+        <asp:Button ID="btnModificar" runat="server"
+            Text="Modificar" CssClass="btn btn-warning"
+            OnClick="btnModificar_Click" />
+
+        <asp:Button ID="btnEliminar" runat="server"
+            Text="Eliminar" CssClass="btn btn-danger"
+            OnClick="btnEliminar_Click" />
+
+        <asp:Button ID="btnReactivar" runat="server"
+            Text="Reactivar" CssClass="btn btn-primary"
+            OnClick="btnReactivar_Click" />
+
+        <asp:Button ID="btnLimpiar" runat="server"
+            Text="Limpiar" CssClass="btn btn-secondary"
+            OnClick="btnLimpiar_Click" />
+
+    </div>
+
+</div>
+
 
         <h4>Listado de Compras</h4>
 

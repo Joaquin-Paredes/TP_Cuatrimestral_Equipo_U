@@ -322,7 +322,21 @@ using (SqlConnection conn = new SqlConnection(connString))
 
     using (SqlTransaction transaccion = conn.BeginTransaction())
     {
-        try
+                    string queryExiste = @"
+                            SELECT COUNT(1)
+                            FROM dbo.Compras
+                            WHERE NumeroCompra = @NumeroCompra";
+
+                    SqlCommand cmdExiste = new SqlCommand(queryExiste, conn, transaccion);
+                    cmdExiste.Parameters.Add("@NumeroCompra", SqlDbType.VarChar, 20).Value = numeroCompra;
+
+                    if (Convert.ToInt32(cmdExiste.ExecuteScalar()) > 0)
+                    {
+                        transaccion.Rollback();
+                        MostrarMensaje("Ya existe una compra registrada con ese número.", false);
+                        return;
+                    }
+                    try
         {
         
             string queryCompra = @"
@@ -368,7 +382,17 @@ using (SqlConnection conn = new SqlConnection(connString))
                     "@Subtotal", Convert.ToDecimal(fila["Subtotal"]));
 
                 cmdDetalle.ExecuteNonQuery();
-            }
+
+                            string queryStock = @"
+                                UPDATE dbo.Productos
+                                SET Stock = Stock + @Cantidad
+                                WHERE Nombre = @Producto AND Estado = 1";
+
+                            SqlCommand cmdStock = new SqlCommand(queryStock, conn, transaccion);
+                            cmdStock.Parameters.Add("@Cantidad", SqlDbType.Int).Value = Convert.ToInt32(fila["Cantidad"]);
+                            cmdStock.Parameters.Add("@Producto", SqlDbType.VarChar, 100).Value = fila["Producto"].ToString();
+                            cmdStock.ExecuteNonQuery();
+                        }
 
             transaccion.Commit();
 
@@ -464,6 +488,7 @@ using (SqlConnection conn = new SqlConnection(connString))
                     if (filas > 0)
                     {
                         LimpiarCampos();
+                        txtTotalCompra.Text = "";
                         pnlDetalleCompra.Visible = false;
                         CargarGrilla();
                         MostrarMensaje("Compra eliminada correctamente.", true);

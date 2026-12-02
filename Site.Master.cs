@@ -25,6 +25,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             {
                 ConfigurarMenuYPermisos(usuarioActual);
             }
+
+            string paginaActual = Path.GetFileNameWithoutExtension(
+                Request.AppRelativeCurrentExecutionFilePath).ToLower();
+
+            bool mostrarHub = Session["MostrarHub"] != null && (bool)Session["MostrarHub"];
+            if (mostrarHub && paginaActual != "inicio")
+            {
+                Response.Redirect("~/Inicio.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+          
         }
 
 

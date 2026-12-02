@@ -565,7 +565,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             MostrarMensaje("", true);
         }
 
-        private void LimpiarControles()
+        private void LimpiarControles() 
         {
             txtCodigoProducto.Text = "";
             txtCodigoProducto.ReadOnly = false;

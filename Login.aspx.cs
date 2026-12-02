@@ -51,7 +51,8 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                             }
 
                             Session["Usuario"] = usuarioLogueado;
-                            Response.Redirect("~/Ventas.aspx", false);
+                            Session["MostrarHub"] = true;
+                            Response.Redirect("~/Inicio.aspx", false);
                             Context.ApplicationInstance.CompleteRequest();
                         }
                         else

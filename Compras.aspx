@@ -161,6 +161,7 @@
         <div class="mb-3">
             <asp:CheckBox ID="chkMostrarEliminadas" runat="server"
                 Text=" Mostrar compras eliminadas"
+                CssClass="text-danger small"
                 AutoPostBack="true"
                 OnCheckedChanged="chkMostrarEliminadas_CheckedChanged" />
         </div>
@@ -196,6 +197,19 @@
                 <div class="col-md-4 mb-2"><strong>Cantidad:</strong> <asp:Label ID="lblDetCantidad" runat="server" /></div>
                 <div class="col-md-4 mb-2"><strong>Total:</strong> <asp:Label ID="lblDetTotal" runat="server" /></div>
             </div>
+            <h5 class="mt-3">Productos incluidos</h5>
+            <asp:GridView ID="dgvDetalleProductos" runat="server"
+                CssClass="table table-sm table-striped table-bordered mt-2"
+                AutoGenerateColumns="False"
+                ShowHeaderWhenEmpty="True"
+                EmptyDataText="Esta compra no tiene productos registrados.">
+                <Columns>
+                    <asp:BoundField DataField="Producto" HeaderText="Producto" />
+                    <asp:BoundField DataField="Cantidad" HeaderText="Cantidad" />
+                    <asp:BoundField DataField="PrecioUnitario" HeaderText="Precio Unitario" DataFormatString="${0:N2}" />
+                    <asp:BoundField DataField="Subtotal" HeaderText="Subtotal" DataFormatString="${0:N2}" />
+                </Columns>
+            </asp:GridView>
         </asp:Panel>
 
     </main>

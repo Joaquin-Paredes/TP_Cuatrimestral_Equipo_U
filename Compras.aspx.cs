@@ -48,7 +48,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             public decimal PrecioUnitario { get; set; }
             public decimal Total { get; set; }
         }
-
+        private class DetalleProductoItem
+        {
+            public string Producto { get; set; }
+            public int Cantidad { get; set; }
+            public decimal PrecioUnitario { get; set; }
+            public decimal Subtotal { get; set; }
+        }
         private List<CompraItem> ObtenerCompras()
         {
             List<CompraItem> lista = new List<CompraItem>();
@@ -152,8 +158,48 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
             txtTotalCompra.Text = total.ToString("N2", CultureInfo.CurrentCulture);
         }
+        private void CargarDetalleProductos(string numeroCompra)
+        {
+            List<DetalleProductoItem> productos = new List<DetalleProductoItem>();
+            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
 
-        
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT Producto, Cantidad, PrecioUnitario, Subtotal
+                        FROM DetalleCompra
+                        WHERE NumeroCompra = @NumeroCompra";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@NumeroCompra", numeroCompra);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            productos.Add(new DetalleProductoItem
+                            {
+                                Producto = reader["Producto"].ToString(),
+                                Cantidad = Convert.ToInt32(reader["Cantidad"]),
+                                PrecioUnitario = Convert.ToDecimal(reader["PrecioUnitario"]),
+                                Subtotal = Convert.ToDecimal(reader["Subtotal"])
+                            });
+                        }
+                    }
+                }
+
+                dgvDetalleProductos.DataSource = productos;
+                dgvDetalleProductos.DataBind();
+            }
+            catch (Exception ex)
+            {
+                MostrarMensaje("Error al cargar los productos del detalle: " + ex.Message, false);
+            }
+        }
+
         protected void btnAgregarProducto_Click(object sender, EventArgs e)
         {
             string producto = txtProducto.Text.Trim();
@@ -270,6 +316,8 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 txtFechaCompra.Text = fechaParsed.ToString("yyyy-MM-dd");
             }
 
+            CargarDetalleProductos(numero);
+            
             pnlDetalleCompra.Visible = true;
         }
 

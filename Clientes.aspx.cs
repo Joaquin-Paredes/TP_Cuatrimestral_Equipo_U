@@ -1,4 +1,4 @@
-﻿
+﻿using System.Text.RegularExpressions;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -99,9 +99,40 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         private bool ValidarCliente()
         {
+            string cuit = txtCodigoCliente.Text.Trim();
+            string nombre = txtNombre.Text.Trim();
+            string email = txtEmail.Text.Trim();
+            string telefono = txtTelefono.Text.Trim();
+
             if (string.IsNullOrWhiteSpace(txtCodigoCliente.Text))
             {
                 MostrarMensaje("Debe ingresar el CUIT del cliente.", false);
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(email) &&
+                !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$"))
+            {
+                MostrarMensaje("Ingrese un correo electrónico válido.", false);
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(telefono) &&
+                !Regex.IsMatch(telefono, @"^[0-9-]+$"))
+            {
+                MostrarMensaje("El teléfono solo puede contener números y guiones.", false);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(nombre))
+            {
+                MostrarMensaje("Debe ingresar el nombre completo del cliente.", false);
+                return false;
+            }
+
+            if (!Regex.IsMatch(cuit, @"^\d{2}-?\d{8}-?\d$"))
+            {
+                MostrarMensaje("Ingrese un CUIT válido (11 dígitos, con o sin guiones).", false);
                 return false;
             }
 

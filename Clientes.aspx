@@ -18,11 +18,11 @@
                 <div class="col-md-6 mb-3">
                     <label class="form-label">CUIT</label>
                     <asp:TextBox ID="txtCodigoCliente" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el CUIT" />
+                        CssClass="form-control" placeholder="Ej: 20123456789 o 20-12345678-9" />
                     <asp:RegularExpressionValidator ID="revCuitCliente" runat="server"
                         ControlToValidate="txtCodigoCliente"
-                        ValidationExpression="^[0-9]+$"
-                        ErrorMessage="El CUIT debe contener solo números."
+                        ValidationExpression="^\d{2}-?\d{8}-?\d$"
+                        ErrorMessage="Ingrese un CUIT válido (11 dígitos, con o sin guiones)."
                         CssClass="text-danger small"
                         Display="Dynamic" />
 
@@ -49,10 +49,10 @@
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Correo Electrónico</label>
                     <asp:TextBox ID="txtEmail" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el correo" />
+                        CssClass="form-control" placeholder="Ej: nombre@dominio.com" />
                     <asp:RegularExpressionValidator ID="revEmailCliente" runat="server"
                         ControlToValidate="txtEmail"
-                        ValidationExpression="^\S+@\S+\.\S+$"
+                        ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]{2,}$"
                         ErrorMessage="Ingrese un correo electrónico válido."
                         CssClass="text-danger small"
                         Display="Dynamic" />
@@ -61,7 +61,13 @@
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Teléfono</label>
                     <asp:TextBox ID="txtTelefono" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el teléfono" />
+                        CssClass="form-control" placeholder="Ej: 11-1234-5678 o 1112345678" />
+                    <asp:RegularExpressionValidator ID="revTelefonoCliente" runat="server"
+                        ControlToValidate="txtTelefono"
+                        ValidationExpression="^[0-9-]+$"
+                        ErrorMessage="El teléfono solo puede contener números y guiones."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
                 </div>
 
                 <div class="col-md-12 mb-3">

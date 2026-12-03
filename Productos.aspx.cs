@@ -266,6 +266,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             }
         }
 
+        private const int MaxStockPermitido = 1000000;
         private bool ValidarProducto(
             out decimal precio,
             out int stock,
@@ -286,33 +287,6 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 return false;
             }
 
-            if (!decimal.TryParse(txtPrecio.Text.Trim(), NumberStyles.Number,
-                    CultureInfo.CurrentCulture, out precio) &&
-                !decimal.TryParse(txtPrecio.Text.Trim(), NumberStyles.Number,
-                    CultureInfo.InvariantCulture, out precio))
-            {
-                MostrarMensaje("Ingrese un precio válido.", false);
-                return false;
-            }
-
-            if (precio < 0)
-            {
-                MostrarMensaje("El precio no puede ser negativo.", false);
-                return false;
-            }
-
-            if (!int.TryParse(txtStock.Text, out stock) || stock < 0)
-            {
-                MostrarMensaje("Ingrese una cantidad de stock válida.", false);
-                return false;
-            }
-
-            if (!int.TryParse(txtStockMinimo.Text, out stockMinimo) || stockMinimo < 0)
-            {
-                MostrarMensaje("Ingrese un stock mínimo válido.", false);
-                return false;
-            }
-
             if (string.IsNullOrWhiteSpace(marcaCodigo))
             {
                 MostrarMensaje("Seleccione una marca.", false);
@@ -322,6 +296,37 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             if (string.IsNullOrWhiteSpace(categoriaCodigo))
             {
                 MostrarMensaje("Seleccione una categoría.", false);
+                return false;
+            }
+
+            if (!decimal.TryParse(txtPrecio.Text.Trim(), NumberStyles.Number,
+                    CultureInfo.CurrentCulture, out precio) &&
+                !decimal.TryParse(txtPrecio.Text.Trim(), NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out precio))
+            {
+                MostrarMensaje("Ingrese un precio válido.", false);
+                return false;
+            }
+
+            if (precio <= 0)
+            {
+                MostrarMensaje("El precio debe ser mayor a cero.", false);
+                return false;
+            }
+
+            if (!int.TryParse(txtStock.Text.Trim(), NumberStyles.Integer,
+                    CultureInfo.CurrentCulture, out stock) ||
+                stock < 0 || stock > MaxStockPermitido)
+            {
+                MostrarMensaje($"Ingrese un stock actual válido (entre 0 y {MaxStockPermitido}).", false);
+                return false;
+            }
+
+            if (!int.TryParse(txtStockMinimo.Text.Trim(), NumberStyles.Integer,
+                    CultureInfo.CurrentCulture, out stockMinimo) ||
+                stockMinimo < 0 || stockMinimo > MaxStockPermitido)
+            {
+                MostrarMensaje($"Ingrese un stock mínimo válido (entre 0 y {MaxStockPermitido}).", false);
                 return false;
             }
 
@@ -336,6 +341,10 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             int stockMinimo;
             string marcaCodigo;
             string categoriaCodigo;
+
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
 
             if (!ValidarProducto(out precio, out stock, out stockMinimo,
                 out marcaCodigo, out categoriaCodigo))
@@ -422,6 +431,10 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             int stockMinimo;
             string marcaCodigo;
             string categoriaCodigo;
+
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
 
             if (!ValidarProducto(out precio, out stock, out stockMinimo,
                 out marcaCodigo, out categoriaCodigo))

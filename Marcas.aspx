@@ -25,12 +25,19 @@
 
                 <asp:TextBox ID="txtCodigoMarca" runat="server"
                     CssClass="form-control"
-                    placeholder="Ingrese el código">
+                    MaxLength="20"
+                    placeholder="Ej: MRC-01 o 10">
                 </asp:TextBox>
 
                 <asp:RequiredFieldValidator ID="rfvCodigoMarca" runat="server"
                     ControlToValidate="txtCodigoMarca"
                     ErrorMessage="El código de marca es obligatorio."
+                    CssClass="text-danger small"
+                    Display="Dynamic" />
+                <asp:RegularExpressionValidator ID="revCodigoMarca" runat="server"
+                    ControlToValidate="txtCodigoMarca"
+                    ValidationExpression="^[a-zA-Z0-9_-]{1,20}$"
+                    ErrorMessage="El código solo puede tener letras, números, guiones o guion bajo (máx. 20)."
                     CssClass="text-danger small"
                     Display="Dynamic" />
             </div>
@@ -40,12 +47,19 @@
 
                 <asp:TextBox ID="txtNombreMarca" runat="server"
                     CssClass="form-control"
-                    placeholder="Ingrese el nombre">
+                    MaxLength="50"
+                    placeholder="Ej: Nike o Samsung">
                 </asp:TextBox>
 
                 <asp:RequiredFieldValidator ID="rfvNombreMarca" runat="server"
                     ControlToValidate="txtNombreMarca"
                     ErrorMessage="El nombre de marca es obligatorio."
+                    CssClass="text-danger small"
+                    Display="Dynamic" />
+                <asp:RegularExpressionValidator ID="revNombreMarca" runat="server"
+                    ControlToValidate="txtNombreMarca"
+                    ValidationExpression="^[a-zA-Z0-9 áéíóúÁÉÍÓÚñÑ&.\-]{2,50}$"
+                    ErrorMessage="Ingrese un nombre de marca válido (2 a 50 caracteres)."
                     CssClass="text-danger small"
                     Display="Dynamic" />
             </div>

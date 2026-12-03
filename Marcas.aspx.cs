@@ -1,4 +1,4 @@
-﻿
+﻿using System.Text.RegularExpressions;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -12,6 +12,38 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
     public partial class Marcas : System.Web.UI.Page
     {
+        private bool ValidarMarca()
+        {
+            string codigo = txtCodigoMarca.Text.Trim();
+            string nombre = txtNombreMarca.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(codigo))
+            {
+                MostrarMensaje("Debe ingresar el código de la marca.", false);
+                return false;
+            }
+
+            if (!Regex.IsMatch(codigo, @"^[a-zA-Z0-9_-]{1,20}$"))
+            {
+                MostrarMensaje("El código de marca no tiene un formato válido (máx. 20 caracteres alfanuméricos o guiones).", false);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(nombre))
+            {
+                MostrarMensaje("Debe ingresar el nombre de la marca.", false);
+                return false;
+            }
+
+            if (!Regex.IsMatch(nombre, @"^[a-zA-Z0-9 áéíóúÁÉÍÓÚñÑ&.\-]{2,50}$"))
+            {
+                MostrarMensaje("El nombre de la marca debe tener entre 2 y 50 caracteres válidos.", false);
+                return false;
+            }
+
+            return true;
+        }
+
         // COMPROBAR SI EL USUARIO ES ADMINISTRADOR
         private bool EsAdministrador()
         {
@@ -112,7 +144,15 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         // AGREGAR MARCA
         protected void btnAgregar_Click(object sender, EventArgs e)
         {
+
             if (!RequiereAdministrador())
+                return;
+
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
+
+            if (!ValidarMarca())
                 return;
 
             if (string.IsNullOrWhiteSpace(txtCodigoMarca.Text))
@@ -194,6 +234,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         protected void btnModificar_Click(object sender, EventArgs e)
         {
             if (!RequiereAdministrador())
+                return;
+
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
+
+            if (!ValidarMarca())
                 return;
 
             if (string.IsNullOrWhiteSpace(txtCodigoMarca.Text) ||

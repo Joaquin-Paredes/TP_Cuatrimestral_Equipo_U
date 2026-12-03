@@ -85,13 +85,20 @@
                     <label class="form-label">Precio</label>
                     <asp:TextBox ID="txtPrecio" runat="server"
                         CssClass="form-control"
-                        placeholder="Ingrese el precio">
+                        placeholder="Ej: 1500.00">
                     </asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvPrecioProducto" runat="server"
                         ControlToValidate="txtPrecio"
                         ErrorMessage="El precio es obligatorio."
                         CssClass="text-danger small"
                         Display="Dynamic" />
+                        <asp:RegularExpressionValidator ID="revPrecioProducto" runat="server"
+                        ControlToValidate="txtPrecio"
+                        ValidationExpression="^\d+([.,]\d{1,2})?$"
+                        ErrorMessage="Ingrese un precio numérico válido (hasta 2 decimales)."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                        
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -103,6 +110,12 @@
                     <asp:RequiredFieldValidator ID="rfvStockProducto" runat="server"
                         ControlToValidate="txtStock"
                         ErrorMessage="El stock actual es obligatorio."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                    <asp:RegularExpressionValidator ID="revStockProducto" runat="server"
+                        ControlToValidate="txtStock"
+                        ValidationExpression="^\d+$"
+                        ErrorMessage="El stock actual debe ser un número entero válido."
                         CssClass="text-danger small"
                         Display="Dynamic" />
                 </div>
@@ -118,6 +131,13 @@
                         ErrorMessage="El stock mínimo es obligatorio."
                         CssClass="text-danger small"
                         Display="Dynamic" />
+                    <asp:RegularExpressionValidator ID="revStockMinimoProducto" runat="server"
+                        ControlToValidate="txtStockMinimo"
+                        ValidationExpression="^\d+$"
+                        ErrorMessage="El stock mínimo debe ser un número entero válido."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+
                 </div>
 
             </div>

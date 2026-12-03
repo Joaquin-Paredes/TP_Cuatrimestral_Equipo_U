@@ -20,10 +20,18 @@
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Código de Categoría</label>
                     <asp:TextBox ID="txtCodigoCategoria" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el código"></asp:TextBox>
+                        CssClass="form-control" 
+                        MaxLength="20"
+                        placeholder="Ej: CAT-01 o 10"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvCodigoCategoria" runat="server"
                         ControlToValidate="txtCodigoCategoria"
                         ErrorMessage="El código de categoría es obligatorio."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                    <asp:RegularExpressionValidator ID="revCodigoCategoria" runat="server"
+                        ControlToValidate="txtCodigoCategoria"
+                        ValidationExpression="^[a-zA-Z0-9_-]{1,20}$"
+                        ErrorMessage="El código solo puede tener letras, números, guiones o guion bajo (máx. 20)."
                         CssClass="text-danger small"
                         Display="Dynamic" />
                 </div>
@@ -31,10 +39,18 @@
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Nombre de Categoría</label>
                     <asp:TextBox ID="txtNombreCategoria" runat="server"
-                        CssClass="form-control" placeholder="Ingrese el nombre"></asp:TextBox>
+                        CssClass="form-control"
+                        MaxLength="50"
+                        placeholder="Ej: Indumentaria o Electrónica"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvNombreCategoria" runat="server"
                         ControlToValidate="txtNombreCategoria"
                         ErrorMessage="El nombre de categoría es obligatorio."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                    <asp:RegularExpressionValidator ID="revNombreCategoria" runat="server"
+                        ControlToValidate="txtNombreCategoria"
+                        ValidationExpression="^[a-zA-Z0-9 áéíóúÁÉÍÓÚñÑ&.\-]{2,50}$"
+                        ErrorMessage="Ingrese un nombre de categoría válido (2 a 50 caracteres)."
                         CssClass="text-danger small"
                         Display="Dynamic" />
                 </div>
@@ -43,7 +59,8 @@
                     <label class="form-label">Descripción</label>
                     <asp:TextBox ID="txtDescripcion" runat="server"
                         CssClass="form-control" TextMode="MultiLine"
-                        Rows="3" placeholder="Ingrese una descripción"></asp:TextBox>
+                        Rows="3" MaxLength="250"
+                        placeholder="Ingrese una descripción (opcional, máx. 250 caracteres)"></asp:TextBox>
                 </div>
 
             </div>

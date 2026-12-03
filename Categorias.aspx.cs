@@ -1,4 +1,4 @@
-﻿
+﻿using System.Text.RegularExpressions;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -12,7 +12,45 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
     public partial class Categorias : System.Web.UI.Page
     {
-     
+        private bool ValidarCategoria()
+        {
+            string codigo = txtCodigoCategoria.Text.Trim();
+            string nombre = txtNombreCategoria.Text.Trim();
+            string descripcion = txtDescripcion.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(codigo))
+            {
+                MostrarMensaje("Debe ingresar el código de la categoría.", false);
+                return false;
+            }
+
+            if (!Regex.IsMatch(codigo, @"^[a-zA-Z0-9_-]{1,20}$"))
+            {
+                MostrarMensaje("El código de categoría no tiene un formato válido (máx. 20 caracteres alfanuméricos o guiones).", false);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(nombre))
+            {
+                MostrarMensaje("Debe ingresar el nombre de la categoría.", false);
+                return false;
+            }
+
+            if (!Regex.IsMatch(nombre, @"^[a-zA-Z0-9 áéíóúÁÉÍÓÚñÑ&.\-]{2,50}$"))
+            {
+                MostrarMensaje("El nombre de la categoría debe tener entre 2 y 50 caracteres válidos.", false);
+                return false;
+            }
+
+            if (descripcion.Length > 250)
+            {
+                MostrarMensaje("La descripción no puede superar los 250 caracteres.", false);
+                return false;
+            }
+
+            return true;
+        }
+
         private bool EsAdministrador()
         {
             Usuario usuario = Session["Usuario"] as Usuario;
@@ -100,6 +138,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             if (!RequiereAdministrador())
                 return;
 
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
+
+            if (!ValidarCategoria())
+                return;
+
             if (string.IsNullOrWhiteSpace(txtCodigoCategoria.Text) ||
                 string.IsNullOrWhiteSpace(txtNombreCategoria.Text))
             {
@@ -178,6 +223,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         protected void btnModificar_Click(object sender, EventArgs e)
         {
             if (!RequiereAdministrador())
+                return;
+
+            Page.Validate();
+            if (!Page.IsValid)
+                return;
+
+            if (!ValidarCategoria())
                 return;
 
             if (string.IsNullOrWhiteSpace(txtCodigoCategoria.Text) ||

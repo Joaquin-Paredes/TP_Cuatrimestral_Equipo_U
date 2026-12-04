@@ -4,11 +4,11 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
-using System.Linq;
 
 namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
@@ -48,7 +48,6 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 CargarCarrito();
                 CargarVentas();
             }
-        
         }
 
         private void CargarCarrito()
@@ -68,36 +67,109 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             txtTotal.Text = total.ToString("N2", CultureInfo.CurrentCulture);
         }
 
-        protected void btnAgregarProducto_Click(object sender, EventArgs e)
+        private bool TryParsePrecio(string texto, out decimal valor)
         {
-            string producto = txtProducto.Text.Trim();
-            int cantidad;
-            decimal precio;
+            string normalizado = (texto ?? "").Trim().Replace(",", ".");
+            return decimal.TryParse(
+                normalizado,
+                NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture,
+                out valor);
+        }
+
+        private bool ValidarProductoCarrito(out string producto, out int cantidad, out decimal precio)
+        {
+            producto = txtProducto.Text.Trim();
+            cantidad = 0;
+            precio = 0;
 
             if (string.IsNullOrWhiteSpace(producto))
             {
-                MostrarMensaje("Debe ingresar un producto.", false);
-                return;
+                MostrarMensaje("Debe seleccionar un producto.", false);
+                return false;
             }
 
             if (!int.TryParse(txtCantidad.Text.Trim(), out cantidad) || cantidad <= 0)
             {
-                MostrarMensaje("Ingrese una cantidad válida.", false);
-                return;
+                MostrarMensaje("La cantidad debe ser un número entero mayor a cero.", false);
+                return false;
             }
 
-            if (!decimal.TryParse(txtPrecioUnitario.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out precio) &&
-                !decimal.TryParse(txtPrecioUnitario.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out precio))
+            if (!TryParsePrecio(txtPrecioUnitario.Text, out precio) || precio <= 0)
             {
-                MostrarMensaje("Ingrese un precio unitario válido.", false);
-                return;
+                MostrarMensaje("El precio unitario debe ser mayor a cero.", false);
+                return false;
             }
 
-            if (precio < 0)
+            return true;
+        }
+
+        private bool ValidarVenta(out DateTime fecha)
+        {
+            fecha = DateTime.MinValue;
+
+            if (Carrito.Rows.Count == 0)
             {
-                MostrarMensaje("El precio no puede ser negativo.", false);
-                return;
+                MostrarMensaje("El carrito está vacío. Agregue al menos un producto antes de registrar la venta.", false);
+                return false;
             }
+
+            if (string.IsNullOrWhiteSpace(txtNumeroVenta.Text))
+            {
+                MostrarMensaje("El número de venta es obligatorio.", false);
+                return false;
+            }
+
+            if (!DateTime.TryParse(txtFecha.Text, out fecha))
+            {
+                MostrarMensaje("Ingrese una fecha válida.", false);
+                return false;
+            }
+
+            string cliente = txtCliente.Text.Trim();
+            if (string.IsNullOrWhiteSpace(cliente))
+            {
+                MostrarMensaje("Debe seleccionar un cliente.", false);
+                return false;
+            }
+
+            var clientesActivos = ObtenerClientes();
+            bool clienteExiste = clientesActivos.Any(c =>
+                string.Equals(c.Nombre.Trim(), cliente, StringComparison.OrdinalIgnoreCase));
+
+            if (!clienteExiste)
+            {
+                MostrarMensaje("Debe seleccionar un cliente válido de la lista.", false);
+                return false;
+            }
+
+            foreach (DataRow fila in Carrito.Rows)
+            {
+                int cant = Convert.ToInt32(fila["Cantidad"]);
+                decimal prec = Convert.ToDecimal(fila["PrecioUnitario"]);
+
+                if (cant <= 0 || prec <= 0)
+                {
+                    MostrarMensaje("Todos los productos del carrito deben tener cantidad y precio mayores a cero.", false);
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        protected void btnAgregarProducto_Click(object sender, EventArgs e)
+        {
+            Page.Validate("AgregarProducto");
+            if (!Page.IsValid)
+                return;
+
+            string producto;
+            int cantidad;
+            decimal precio;
+
+            if (!ValidarProductoCarrito(out producto, out cantidad, out precio))
+                return;
 
             decimal subtotal = cantidad * precio;
 
@@ -138,23 +210,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void btnRegistrarVenta_Click(object sender, EventArgs e)
         {
-            if (Carrito.Rows.Count == 0)
-            {
-                MostrarMensaje("El carrito está vacío. Agregue productos antes de registrar la venta.", false);
+            Page.Validate("RegistrarVenta");
+            if (!Page.IsValid)
                 return;
-            }
 
-            if (string.IsNullOrWhiteSpace(txtNumeroVenta.Text) || string.IsNullOrWhiteSpace(txtCliente.Text))
-            {
-                MostrarMensaje("El número de venta y el cliente son obligatorios.", false);
+            DateTime fecha;
+            if (!ValidarVenta(out fecha))
                 return;
-            }
 
             decimal totalVenta = 0;
-            if (!decimal.TryParse(txtTotal.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out totalVenta))
+            foreach (DataRow fila in Carrito.Rows)
             {
-                MostrarMensaje("Error al calcular el total de la venta.", false);
-                return;
+                totalVenta += Convert.ToDecimal(fila["Subtotal"]);
             }
 
             string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
@@ -167,13 +234,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 try
                 {
                     string queryVenta = @"
-                        INSERT INTO Ventas (NumeroVenta, Fecha, Cliente, Vendedor, Total) 
+                        INSERT INTO Ventas (NumeroVenta, Fecha, Cliente, Vendedor, Total)
                         VALUES (@NumeroVenta, @Fecha, @Cliente, @Vendedor, @Total);
                         SELECT SCOPE_IDENTITY();";
 
                     SqlCommand cmdVenta = new SqlCommand(queryVenta, conn, transaccion);
                     cmdVenta.Parameters.AddWithValue("@NumeroVenta", txtNumeroVenta.Text.Trim());
-                    cmdVenta.Parameters.AddWithValue("@Fecha", txtFecha.Text);
+                    cmdVenta.Parameters.AddWithValue("@Fecha", fecha);
                     cmdVenta.Parameters.AddWithValue("@Cliente", txtCliente.Text.Trim());
                     cmdVenta.Parameters.AddWithValue("@Vendedor", txtVendedor.Text.Trim());
                     cmdVenta.Parameters.AddWithValue("@Total", totalVenta);
@@ -181,7 +248,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                     cmdVenta.ExecuteNonQuery();
 
                     string queryDetalle = @"
-                        INSERT INTO DetalleVenta (NumeroVenta, Producto, Cantidad, PrecioUnitario, Subtotal) 
+                        INSERT INTO DetalleVenta (NumeroVenta, Producto, Cantidad, PrecioUnitario, Subtotal)
                         VALUES (@NumeroVenta, @Producto, @Cantidad, @PrecioUnitario, @Subtotal)";
 
                     foreach (DataRow fila in Carrito.Rows)
@@ -201,6 +268,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
                     MostrarMensaje("Venta registrada exitosamente.", true);
                     LimpiarPantallaVenta();
+                }
+                catch (SqlException ex)
+                {
+                    transaccion.Rollback();
+                    if (ex.Number == 2627 || ex.Number == 2601)
+                    {
+                        MostrarMensaje("Ya existe una venta registrada con ese número.", false);
+                    }
+                    else
+                    {
+                        MostrarMensaje("Error al registrar la venta: " + ex.Message, false);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -328,18 +407,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             using (SqlConnection conn = new SqlConnection(connString))
             {
                 string query = @"
-            SELECT v.NumeroVenta,
-                   v.Fecha,
-                   v.Cliente,
-                   v.Vendedor,
-                   ISNULL(d.Producto, '') AS Producto,
-                   ISNULL(d.Cantidad, 0) AS Cantidad,
-                   ISNULL(d.PrecioUnitario, 0) AS PrecioUnitario,
-                   v.Total
-            FROM Ventas v
-            LEFT JOIN DetalleVenta d ON v.NumeroVenta = d.NumeroVenta
-            WHERE v.Estado = 1 OR v.Estado IS NULL
-            ORDER BY v.Fecha DESC, v.NumeroVenta DESC";
+                    SELECT v.NumeroVenta,
+                           v.Fecha,
+                           v.Cliente,
+                           v.Vendedor,
+                           ISNULL(d.Producto, '') AS Producto,
+                           ISNULL(d.Cantidad, 0) AS Cantidad,
+                           ISNULL(d.PrecioUnitario, 0) AS PrecioUnitario,
+                           v.Total
+                    FROM Ventas v
+                    LEFT JOIN DetalleVenta d ON v.NumeroVenta = d.NumeroVenta
+                    WHERE v.Estado = 1 OR v.Estado IS NULL
+                    ORDER BY v.Fecha DESC, v.NumeroVenta DESC";
 
                 SqlDataAdapter da = new SqlDataAdapter(query, conn);
                 DataTable dt = new DataTable();
@@ -349,9 +428,11 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 dgvVentas.DataBind();
             }
         }
+
         private void LimpiarPantallaVenta()
         {
             txtNumeroVenta.Text = "";
+            txtFecha.Text = DateTime.Now.ToString("yyyy-MM-dd");
             txtCliente.Text = "";
             txtVendedor.Text = "";
             txtProducto.Text = "";
@@ -370,7 +451,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         private void MostrarMensaje(string mensaje, bool correcto)
         {
             lblMensajeCarrito.Text = mensaje;
-            lblMensajeCarrito.CssClass = correcto ? "fw-bold text-success" : "fw-bold text-danger";
+            lblMensajeCarrito.CssClass = correcto ? "ms-3 fw-bold text-success" : "ms-3 fw-bold text-danger";
         }
     }
 }

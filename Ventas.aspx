@@ -17,6 +17,12 @@
                     <asp:TextBox ID="txtNumeroVenta" runat="server"
                         CssClass="form-control" placeholder="Ingrese el número">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvNumeroVenta" runat="server"
+                        ControlToValidate="txtNumeroVenta"
+                        ValidationGroup="RegistrarVenta"
+                        ErrorMessage="El número de venta es obligatorio."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -24,6 +30,12 @@
                     <asp:TextBox ID="txtFecha" runat="server"
                         TextMode="Date" CssClass="form-control">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvFechaVenta" runat="server"
+                        ControlToValidate="txtFecha"
+                        ValidationGroup="RegistrarVenta"
+                        ErrorMessage="La fecha es obligatoria."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
                 </div>
 
                 <div class="col-md-4 mb-3 position-relative">
@@ -35,6 +47,12 @@
                         onfocus="abrirListaClientes()"
                         oninput="filtrarListaClientes()">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvClienteVenta" runat="server"
+                        ControlToValidate="txtCliente"
+                        ValidationGroup="RegistrarVenta"
+                        ErrorMessage="Debe seleccionar un cliente."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
 
                     <div id="listaDesplegableClientes"
                          class="list-group position-absolute w-100 shadow bg-white"
@@ -49,7 +67,7 @@
                     </asp:TextBox>
                 </div>
 
-              <div class="col-md-4 mb-3 position-relative">
+                <div class="col-md-4 mb-3 position-relative">
                     <label class="form-label">Producto</label>
                     <asp:TextBox ID="txtProducto" runat="server"
                         CssClass="form-control"
@@ -58,6 +76,12 @@
                         onfocus="abrirListaProductos()"
                         oninput="filtrarListaProductos()">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvProductoVenta" runat="server"
+                        ControlToValidate="txtProducto"
+                        ValidationGroup="AgregarProducto"
+                        ErrorMessage="Debe seleccionar un producto."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
 
                     <div id="listaDesplegableProductos"
                          class="list-group position-absolute w-100 shadow bg-white"
@@ -70,6 +94,21 @@
                     <asp:TextBox ID="txtCantidad" runat="server"
                         CssClass="form-control" placeholder="Ingrese la cantidad">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvCantidadVenta" runat="server"
+                        ControlToValidate="txtCantidad"
+                        ValidationGroup="AgregarProducto"
+                        ErrorMessage="La cantidad es obligatoria."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                    <asp:CompareValidator ID="cvCantidadVenta" runat="server"
+                        ControlToValidate="txtCantidad"
+                        ValidationGroup="AgregarProducto"
+                        Operator="GreaterThan"
+                        ValueToCompare="0"
+                        Type="Integer"
+                        ErrorMessage="La cantidad debe ser un número entero mayor a cero."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
                 </div>
 
                 <div class="col-md-6 mb-3">
@@ -77,6 +116,19 @@
                     <asp:TextBox ID="txtPrecioUnitario" runat="server"
                         CssClass="form-control" placeholder="Ingrese el precio">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvPrecioVenta" runat="server"
+                        ControlToValidate="txtPrecioUnitario"
+                        ValidationGroup="AgregarProducto"
+                        ErrorMessage="El precio unitario es obligatorio."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
+                    <asp:RegularExpressionValidator ID="revPrecioVenta" runat="server"
+                        ControlToValidate="txtPrecioUnitario"
+                        ValidationGroup="AgregarProducto"
+                        ValidationExpression="^(?:0*[1-9]\d*(?:[.,]\d+)?|0+[.,]0*[1-9]\d*)$"
+                        ErrorMessage="El precio unitario debe ser un número mayor a cero."
+                        CssClass="text-danger small"
+                        Display="Dynamic" />
                 </div>
 
                 <div class="col-md-6 mb-3">
@@ -93,8 +145,9 @@
                 <asp:Button ID="btnAgregarProducto" runat="server"
                     Text="Agregar Producto al Carrito"
                     CssClass="btn btn-primary"
+                    ValidationGroup="AgregarProducto"
                     OnClick="btnAgregarProducto_Click" />
-                
+
                 <asp:Label ID="lblMensajeCarrito" runat="server" CssClass="ms-3 fw-bold"></asp:Label>
             </div>
 
@@ -116,7 +169,7 @@
                     <asp:BoundField DataField="Cantidad" HeaderText="Cantidad" />
                     <asp:BoundField DataField="PrecioUnitario" HeaderText="Precio Unitario" DataFormatString="{0:N2}" />
                     <asp:BoundField DataField="Subtotal" HeaderText="Subtotal" DataFormatString="{0:N2}" />
-                    <asp:CommandField ShowDeleteButton="True" DeleteText="Quitar" HeaderText="Acción" />
+                    <asp:CommandField ShowDeleteButton="True" DeleteText="Quitar" HeaderText="Acción" CausesValidation="False" />
                 </Columns>
 
             </asp:GridView>
@@ -124,25 +177,28 @@
         </div>
 
         <div class="mt-2 mb-4">
-            <asp:Button ID="btnRegistrarVenta" runat="server" 
-                Text="Registrar Venta" 
-                CssClass="btn btn-success" 
+            <asp:Button ID="btnRegistrarVenta" runat="server"
+                Text="Registrar Venta"
+                CssClass="btn btn-success"
+                ValidationGroup="RegistrarVenta"
                 OnClick="btnRegistrarVenta_Click" />
 
-            <asp:Button ID="btnModificar" runat="server" 
-                Text="Modificar" 
-                CssClass="btn btn-warning" 
-                Enabled="false" />
+            <asp:Button ID="btnModificar" runat="server"
+                Text="Modificar"
+                CssClass="btn btn-warning"
+                Enabled="false"
+                CausesValidation="false" />
 
-            <asp:Button ID="btnAnular" runat="server" 
-                Text="Anular Venta" 
-                CssClass="btn btn-danger" 
-                Enabled="false" />
+            <asp:Button ID="btnAnular" runat="server"
+                Text="Anular Venta"
+                CssClass="btn btn-danger"
+                Enabled="false"
+                CausesValidation="false" />
 
-            <asp:Button ID="btnLimpiar" runat="server" 
-                Text="Limpiar" 
-                CssClass="btn btn-secondary" 
-                OnClick="btnLimpiar_Click" 
+            <asp:Button ID="btnLimpiar" runat="server"
+                Text="Limpiar"
+                CssClass="btn btn-secondary"
+                OnClick="btnLimpiar_Click"
                 CausesValidation="false" />
         </div>
 

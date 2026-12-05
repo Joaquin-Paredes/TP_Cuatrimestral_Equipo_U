@@ -33,6 +33,15 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         protected global::System.Web.UI.WebControls.Label lblRolHub;
 
         /// <summary>
+        /// Control btnCerrarSesionHub.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnCerrarSesionHub;
+
+        /// <summary>
         /// Control cardVentas.
         /// </summary>
         /// <remarks>

@@ -27,7 +27,9 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             }
 
             string paginaActual = Path.GetFileNameWithoutExtension(
-                Request.AppRelativeCurrentExecutionFilePath).ToLower();
+
+            Request.AppRelativeCurrentExecutionFilePath).ToLower();
+            navMenu.Visible = paginaActual != "inicio";
 
             bool mostrarHub = Session["MostrarHub"] != null && (bool)Session["MostrarHub"];
             if (mostrarHub && paginaActual != "inicio")

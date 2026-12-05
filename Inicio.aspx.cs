@@ -6,6 +6,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
     public partial class Inicio : System.Web.UI.Page
     {
+        protected void btnCerrarSesionHub_Click(object sender, EventArgs e)
+        {
+            Session.Clear();
+            Session.Abandon();
+            Response.Redirect("~/Login.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["Usuario"] == null)

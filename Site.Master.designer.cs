@@ -15,6 +15,15 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
     {
 
         /// <summary>
+        /// Control navMenu.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl navMenu;
+
+        /// <summary>
         /// Control liProductos.
         /// </summary>
         /// <remarks>

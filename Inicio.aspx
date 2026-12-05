@@ -63,9 +63,17 @@
                 <h2 class="mb-1">¡Hola, <asp:Label ID="lblNombreHub" runat="server" />!</h2>
                 <p class="mb-0 text-light opacity-75">Elegí un módulo para comenzar a trabajar.</p>
             </div>
-            <div>
+            
+                <div class="d-flex align-items-center gap-2">
                 <asp:Label ID="lblRolHub" runat="server" CssClass="badge fs-6 px-3 py-2" />
+                    <asp:LinkButton ID="btnCerrarSesionHub" runat="server"
+                  CssClass="btn btn-outline-light btn-sm"
+                  CausesValidation="False"
+                  OnClick="btnCerrarSesionHub_Click">
+                        Cerrar sesión
+                        </asp:LinkButton>
             </div>
+
         </div>
 
         <div class="row g-4">

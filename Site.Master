@@ -119,7 +119,7 @@
             </Scripts>
         </asp:ScriptManager>
 
-        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <nav id="navMenu" runat="server" class="navbar navbar-expand-lg navbar-dark navbar-custom">
             <div class="container">
 
                 <a class="navbar-brand" runat="server" href="~/Inicio.aspx">

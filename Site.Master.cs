@@ -40,6 +40,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         }
 
 
+
         private void ConfigurarMenuYPermisos(Usuario usuarioActual)
         {
             bool esAdmin = usuarioActual.EsAdmin;
@@ -48,29 +49,25 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
             if (esAdmin)
             {
-                lblRolUsuario.Text = "Admin";
-                lblRolUsuario.CssClass = "badge bg-warning text-dark";
+                lblRolUsuario.Text = "Administrador";
+                lblRolUsuario.CssClass = "user-role bg-warning text-dark";
             }
             else
             {
                 lblRolUsuario.Text = "Usuario";
-                lblRolUsuario.CssClass = "badge bg-info text-dark";
+                lblRolUsuario.CssClass = "user-role bg-info text-dark";
             }
 
-           
             liProductos.Visible = true;
             liMarcas.Visible = true;
             liCategorias.Visible = true;
 
-           
             liClientes.Visible = esAdmin;
             liProveedores.Visible = esAdmin;
 
-            
             liVentas.Visible = true;
             liCompras.Visible = true;
 
-          
             if (!esAdmin)
             {
                 string paginaActual = Path.GetFileNameWithoutExtension(
@@ -84,6 +81,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 }
             }
         }
+
 
 
         protected void btnCerrarSesion_Click(object sender, EventArgs e)

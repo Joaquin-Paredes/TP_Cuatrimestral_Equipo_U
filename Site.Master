@@ -1,12 +1,13 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="Gestión_Comercio_TP_Cuatrimestral_Equipo_U.SiteMaster" %>
+﻿
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="Gestión_Comercio_TP_Cuatrimestral_Equipo_U.SiteMaster" %>
 <!DOCTYPE html>
 
 <html lang="es">
 <head runat="server">
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%: Page.Title %> - Mi aplicación ASP.NET</title>
+    <title><%: Page.Title %> - Gestión Comercio</title>
 
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/bundles/modernizr") %>
@@ -15,13 +16,95 @@
     <webopt:bundlereference runat="server" path="~/Content/css" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
+    <style>
+        body {
+            background-color: #f4f7fb;
+            color: #263445;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(90deg, #142b4a, #1d426b);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+            padding: 12px 0;
+        }
+
+        .navbar-custom .navbar-brand {
+            color: #ffffff;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .navbar-custom .navbar-brand:hover {
+            color: #a9dcff;
+        }
+
+        .navbar-custom .nav-link {
+            color: #dce8f5;
+            font-weight: 500;
+            padding: 9px 12px;
+            border-radius: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-custom .nav-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.13);
+        }
+
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 12px;
+            margin-left: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.09);
+            color: white;
+        }
+
+        .user-name {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .logout-button {
+            border-radius: 7px;
+            font-weight: 500;
+        }
+
+        .body-content {
+            padding-top: 28px;
+            min-height: 75vh;
+        }
+
+        footer {
+            color: #718096;
+            font-size: 0.9rem;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 576px) {
+            .user-panel {
+                margin: 12px 0 0 0;
+                width: fit-content;
+            }
+        }
+    </style>
 </head>
+
 <body>
     <form runat="server">
         <asp:ScriptManager runat="server">
             <Scripts>
-                <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
-                <%--Framework Scripts--%>
                 <asp:ScriptReference Name="MsAjaxBundle" />
                 <asp:ScriptReference Name="jquery" />
                 <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebForms.js" />
@@ -33,67 +116,99 @@
                 <asp:ScriptReference Name="WebParts.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebParts.js" />
                 <asp:ScriptReference Name="Focus.js" Assembly="System.Web" Path="~/Scripts/WebForms/Focus.js" />
                 <asp:ScriptReference Name="WebFormsBundle" />
-                <%--Site Scripts--%>
             </Scripts>
         </asp:ScriptManager>
 
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
             <div class="container">
-                <a class="navbar-brand" runat="server" href="~/Inicio.aspx">Gestión Comercio</a>
-                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Alternar navegación" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+
+                <a class="navbar-brand" runat="server" href="~/Inicio.aspx">
+                    Gestión Comercio
+                </a>
+
+                <button type="button"
+                    class="navbar-toggler"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal"
+                    aria-expanded="false"
+                    aria-label="Alternar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
 
-    <li id="liProductos" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Productos">Productos</a>
-</li>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
 
-<li id="liMarcas" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Marcas.aspx">Marcas</a>
-</li>
+                    <ul class="navbar-nav me-auto">
 
-<li id="liCategorias" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Categorias">Categorías</a>
-</li>
+                        <li id="liProductos" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Productos">Productos</a>
+                        </li>
 
-<li id="liClientes" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Clientes">Clientes</a>
-</li>
+                        <li id="liMarcas" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Marcas.aspx">Marcas</a>
+                        </li>
 
-<li id="liProveedores" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Proveedores">Proveedores</a>
-</li>
+                        <li id="liCategorias" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Categorias">Categorías</a>
+                        </li>
 
-<li id="liVentas" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Ventas">Ventas</a>
-</li>
+                        <li id="liClientes" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Clientes">Clientes</a>
+                        </li>
 
-<li id="liCompras" runat="server" class="nav-item">
-    <a class="nav-link" runat="server" href="~/Compras">Compras</a>
-</li>
+                        <li id="liProveedores" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Proveedores">Proveedores</a>
+                        </li>
 
-</ul>
-                    <div class="d-flex align-items-center gap-2 text-white">
-                        <asp:Label ID="lblUsuarioLogueado" runat="server" CssClass="fw-semibold"></asp:Label>
-                        <asp:Label ID="lblRolUsuario" runat="server" CssClass="badge bg-secondary"></asp:Label>
-                        <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="btn btn-outline-light btn-sm ms-2" CausesValidation="False" OnClick="btnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+                        <li id="liVentas" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Ventas">Ventas</a>
+                        </li>
+
+                        <li id="liCompras" runat="server" class="nav-item">
+                            <a class="nav-link" runat="server" href="~/Compras">Compras</a>
+                        </li>
+
+                    </ul>
+
+                    <div class="d-flex align-items-center flex-wrap">
+
+                        <div class="user-panel">
+                            <span class="user-name">
+                                <asp:Label ID="lblUsuarioLogueado" runat="server"></asp:Label>
+                            </span>
+
+                            <asp:Label ID="lblRolUsuario" runat="server" CssClass="user-role"></asp:Label>
+                        </div>
+
+                        <asp:LinkButton
+                            ID="btnCerrarSesion"
+                            runat="server"
+                            CssClass="btn btn-outline-light btn-sm logout-button ms-2"
+                            CausesValidation="False"
+                            OnClick="btnCerrarSesion_Click">
+                            Cerrar sesión
+                        </asp:LinkButton>
+
                     </div>
 
                 </div>
             </div>
         </nav>
+
         <div class="container body-content">
+
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
+
             <hr />
+
             <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - Mi aplicación ASP.NET</p>
+                <p>&copy; <%: DateTime.Now.Year %> - Gestión Comercio</p>
             </footer>
+
         </div>
     </form>
+
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/Scripts/bootstrap.js") %>
     </asp:PlaceHolder>

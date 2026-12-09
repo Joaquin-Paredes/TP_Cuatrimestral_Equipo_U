@@ -89,6 +89,23 @@
             background-color: #194582;
         }
 
+        .btn-secondary-login {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-secondary-login:hover {
+            background-color: #565e64;
+        }
+
         .register-link {
             text-align: center;
             margin-top: 25px;
@@ -137,7 +154,7 @@
 
                 <asp:Button ID="btnIniciarSesion" runat="server"
                     Text="Iniciar Sesión"
-                    CssClass="btn-login" 
+                    CssClass="btn-login"
                     OnClick="btnIniciarSesion_Click" />
 
                 <div style="margin-top: 12px; min-height: 20px; text-align: center;">
@@ -160,7 +177,7 @@
             <asp:Panel ID="pnlRecuperar" runat="server" Visible="false">
                 <div class="logo">
                     <h1>Recuperar Contraseña</h1>
-                    <p>Ingresá tu correo para buscar tu clave</p>
+                    <p>Ingresá tu correo para recibir un código de 6 dígitos</p>
                 </div>
 
                 <div class="form-group">
@@ -173,16 +190,84 @@
                 </div>
 
                 <asp:Button ID="btnRecuperar" runat="server"
-                    Text="Buscar Contraseña"
-                    CssClass="btn-login" 
+                    Text="Enviar Código"
+                    CssClass="btn-login"
                     OnClick="btnRecuperar_Click" />
 
-                <div style="margin-top: 15px; min-height: 40px; text-align: center;">
+                <div style="margin-top: 15px; min-height: 30px; text-align: center;">
                     <asp:Label ID="lblMensajeRecuperar" runat="server" Font-Bold="true"></asp:Label>
                 </div>
 
                 <div class="register-link">
                     <asp:LinkButton ID="btnVolverLogin" runat="server" OnClick="btnVolverLogin_Click">Volver al inicio de sesión</asp:LinkButton>
+                </div>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlVerificarCodigo" runat="server" Visible="false">
+                <div class="logo">
+                    <h1>Verificar Código</h1>
+                    <p>Ingresá el código de 6 dígitos que enviamos a tu correo</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Código de Recuperación</label>
+                    <asp:TextBox ID="txtCodigoIngresado" runat="server"
+                        CssClass="form-control"
+                        MaxLength="6"
+                        placeholder="Ej: 123456">
+                    </asp:TextBox>
+                </div>
+
+                <asp:Button ID="btnVerificarCodigo" runat="server"
+                    Text="Verificar Código"
+                    CssClass="btn-login"
+                    OnClick="btnVerificarCodigo_Click" />
+
+                <div style="margin-top: 15px; min-height: 30px; text-align: center;">
+                    <asp:Label ID="lblMensajeCodigo" runat="server" Font-Bold="true"></asp:Label>
+                </div>
+
+                <div class="register-link">
+                    <asp:LinkButton ID="btnVolverLogin2" runat="server" OnClick="btnVolverLogin_Click">Cancelar y volver al login</asp:LinkButton>
+                </div>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlNuevaContrasena" runat="server" Visible="false">
+                <div class="logo">
+                    <h1>Restablecer Contraseña</h1>
+                    <p>Elegí una nueva contraseña o conservá la actual</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Nueva Contraseña</label>
+                    <asp:TextBox ID="txtNuevaContrasena" runat="server"
+                        CssClass="form-control"
+                        TextMode="Password"
+                        placeholder="Ingrese la nueva contraseña">
+                    </asp:TextBox>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirmar Nueva Contraseña</label>
+                    <asp:TextBox ID="txtConfirmarContrasena" runat="server"
+                        CssClass="form-control"
+                        TextMode="Password"
+                        placeholder="Repita la nueva contraseña">
+                    </asp:TextBox>
+                </div>
+
+                <asp:Button ID="btnGuardarNuevaContrasena" runat="server"
+                    Text="Cambiar Contraseña"
+                    CssClass="btn-login"
+                    OnClick="btnGuardarNuevaContrasena_Click" />
+
+                <asp:Button ID="btnMantenerContrasena" runat="server"
+                    Text="Mantener Contraseña Actual"
+                    CssClass="btn-secondary-login"
+                    OnClick="btnMantenerContrasena_Click" />
+
+                <div style="margin-top: 15px; min-height: 30px; text-align: center;">
+                    <asp:Label ID="lblMensajeNuevaClave" runat="server" Font-Bold="true"></asp:Label>
                 </div>
             </asp:Panel>
 

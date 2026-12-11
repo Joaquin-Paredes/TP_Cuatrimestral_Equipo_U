@@ -171,6 +171,31 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             if (!ValidarProductoCarrito(out producto, out cantidad, out precio))
                 return;
 
+            int cantidadYaEnCarrito = Carrito.AsEnumerable()
+        .Where(r => string.Equals(r["Producto"].ToString().Trim(), producto, StringComparison.OrdinalIgnoreCase))
+        .Sum(r => Convert.ToInt32(r["Cantidad"]));
+
+            int cantidadTotalSolicitada = cantidadYaEnCarrito + cantidad;
+
+            string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
+            using (SqlConnection conn = new SqlConnection(connString))
+            {
+                conn.Open();
+                int stockActual = ObtenerStockProducto(producto, conn, null);
+
+                if (stockActual < 0)
+                {
+                    MostrarMensaje("El producto seleccionado no existe o está inactivo.", false);
+                    return;
+                }
+
+                if (cantidadTotalSolicitada > stockActual)
+                {
+                    MostrarMensaje($"Stock insuficiente para '{producto}'. Disponible: {stockActual}.", false);
+                    return;
+                }
+            }
+
             decimal subtotal = cantidad * precio;
 
             DataTable tabla = Carrito;
@@ -191,6 +216,23 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             txtPrecioUnitario.Text = "";
 
             MostrarMensaje("Producto agregado al carrito correctamente.", true);
+        }
+
+        private int ObtenerStockProducto(string nombreProducto, SqlConnection conn, SqlTransaction transaccion)
+        {
+            string queryStock = @"
+        SELECT Stock
+        FROM dbo.Productos
+        WHERE Nombre = @Nombre AND Estado = 1";
+
+            SqlCommand cmd = new SqlCommand(queryStock, conn, transaccion);
+            cmd.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = nombreProducto;
+
+            object resultado = cmd.ExecuteScalar();
+            if (resultado == null || resultado == DBNull.Value)
+                return -1; // Producto inexistente o inactivo
+
+            return Convert.ToInt32(resultado);
         }
 
         protected void dgvCarrito_RowDeleting(object sender, GridViewDeleteEventArgs e)
@@ -233,6 +275,43 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
                 try
                 {
+                    foreach (DataRow fila in Carrito.Rows)
+                    {
+                        string prodNombre = fila["Producto"].ToString().Trim();
+                        int cantVenta = Convert.ToInt32(fila["Cantidad"]);
+
+                        int stockActual = ObtenerStockProducto(prodNombre, conn, transaccion);
+                        if (stockActual < 0)
+                        {
+                            transaccion.Rollback();
+                            MostrarMensaje($"El producto '{prodNombre}' no existe o está inactivo.", false);
+                            return;
+                        }
+
+                        if (cantVenta > stockActual)
+                        {
+                            transaccion.Rollback();
+                            MostrarMensaje($"Stock insuficiente para '{prodNombre}'. Disponible: {stockActual}, solicitado: {cantVenta}.", false);
+                            return;
+                        }
+
+                        string queryDescontarStock = @"
+        UPDATE dbo.Productos
+        SET Stock = Stock - @Cantidad
+        WHERE Nombre = @Producto AND Estado = 1 AND Stock >= @Cantidad";
+
+                        SqlCommand cmdStock = new SqlCommand(queryDescontarStock, conn, transaccion);
+                        cmdStock.Parameters.Add("@Cantidad", SqlDbType.Int).Value = cantVenta;
+                        cmdStock.Parameters.Add("@Producto", SqlDbType.VarChar, 100).Value = prodNombre;
+
+                        int filasStock = cmdStock.ExecuteNonQuery();
+                        if (filasStock == 0)
+                        {
+                            transaccion.Rollback();
+                            MostrarMensaje($"No se pudo descontar el stock de '{prodNombre}'.", false);
+                            return;
+                        }
+                    }
                     string queryVenta = @"
                         INSERT INTO Ventas (NumeroVenta, Fecha, Cliente, Vendedor, Total)
                         VALUES (@NumeroVenta, @Fecha, @Cliente, @Vendedor, @Total);

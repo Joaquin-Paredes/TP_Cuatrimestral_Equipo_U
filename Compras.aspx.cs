@@ -179,6 +179,12 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 return false;
             }
 
+            if (!ValidarProductoActivo(producto))
+            {
+                MostrarMensaje("Debe seleccionar un producto válido y activo de la lista.", false);
+                return false;
+            }
+
             if (!int.TryParse(txtCantidad.Text.Trim(), out cantidad) || cantidad <= 0)
             {
                 MostrarMensaje("La cantidad debe ser un número entero mayor a cero.", false);
@@ -199,6 +205,13 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             var proveedoresActivos = ObtenerProveedores();
             return proveedoresActivos.Any(p =>
                 string.Equals(p.Nombre.Trim(), proveedor, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private bool ValidarProductoActivo(string producto)
+        {
+            var productosActivos = ObtenerProductos();
+            return productosActivos.Any(p =>
+                string.Equals(p.Nombre.Trim(), producto, StringComparison.OrdinalIgnoreCase));
         }
 
         private bool ValidarCompra(out DateTime fecha)

@@ -11,7 +11,7 @@
             <asp:CheckBox ID="chkVerInactivos" runat="server" Text=" Mostrar productos eliminados" AutoPostBack="true" CssClass="form-check-label fw-bold text-danger" OnCheckedChanged="chkVerInactivos_CheckedChanged" />
         </div>
 
-        <div class="card p-4 mb-4">
+        <asp:Panel ID="pnlGestionProducto" runat="server" CssClass="card p-4 mb-4">
 
             <h4>Datos del Producto</h4>
 
@@ -92,13 +92,12 @@
                         ErrorMessage="El precio es obligatorio."
                         CssClass="text-danger small"
                         Display="Dynamic" />
-                        <asp:RegularExpressionValidator ID="revPrecioProducto" runat="server"
+                    <asp:RegularExpressionValidator ID="revPrecioProducto" runat="server"
                         ControlToValidate="txtPrecio"
                         ValidationExpression="^\d+([.,]\d{1,2})?$"
                         ErrorMessage="Ingrese un precio numérico válido (hasta 2 decimales)."
                         CssClass="text-danger small"
                         Display="Dynamic" />
-                        
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -137,7 +136,6 @@
                         ErrorMessage="El stock mínimo debe ser un número entero válido."
                         CssClass="text-danger small"
                         Display="Dynamic" />
-
                 </div>
 
             </div>
@@ -160,10 +158,10 @@
                     OnClick="btnEliminar_Click"
                     CausesValidation="false" />
 
-                <asp:Button ID="btnReactivar" runat="server" 
-                    Text="Reactivar" 
-                    CssClass="btn btn-success" 
-                    OnClick="btnReactivar_Click" 
+                <asp:Button ID="btnReactivar" runat="server"
+                    Text="Reactivar"
+                    CssClass="btn btn-success"
+                    OnClick="btnReactivar_Click"
                     CausesValidation="false" />
 
                 <asp:Button ID="btnLimpiar" runat="server"
@@ -171,14 +169,14 @@
                     CssClass="btn btn-secondary"
                     OnClick="btnLimpiar_Click"
                     CausesValidation="false" />
-                
+
                 <asp:Label ID="lblMensaje" runat="server" CssClass="ms-3 fw-bold"></asp:Label>
 
             </div>
 
-        </div>
+        </asp:Panel>
 
-        <div class="card p-4 mb-4">
+        <asp:Panel ID="pnlBuscarProductos" runat="server" CssClass="card p-4 mb-4">
 
             <h4>Buscar Productos</h4>
 
@@ -224,7 +222,7 @@
 
             </div>
 
-        </div>
+        </asp:Panel>
 
         <h4>Listado de Productos</h4>
 
@@ -234,7 +232,7 @@
                 CssClass="form-control"
                 placeholder="Buscar por nombre..."
                 AutoPostBack="true"
-                OnTextChanged="txtBuscarNombreDinamico_TextChanged" 
+                OnTextChanged="txtBuscarNombreDinamico_TextChanged"
                 onkeydown="guardarScroll()" />
         </div>
 
@@ -339,18 +337,18 @@
     </main>
 
     <script>
-    function guardarScroll() {
-        sessionStorage.setItem("scrollProductos", window.scrollY);
-    }
-
-    window.addEventListener("load", function () {
-        const pos = sessionStorage.getItem("scrollProductos");
-        if (pos !== null) {
-            window.scrollTo(0, parseInt(pos, 10));
-            sessionStorage.removeItem("scrollProductos");
+        function guardarScroll() {
+            sessionStorage.setItem("scrollProductos", window.scrollY);
         }
-    });
-</script>
+
+        window.addEventListener("load", function () {
+            const pos = sessionStorage.getItem("scrollProductos");
+            if (pos !== null) {
+                window.scrollTo(0, parseInt(pos, 10));
+                sessionStorage.removeItem("scrollProductos");
+            }
+        });
+    </script>
 
     <script type="text/javascript">
         let marcasDisponibles = [];
@@ -476,27 +474,27 @@
         function filtrarListaCategorias() {
             const input = document.getElementById("txtBuscarCategoria");
             const lista = document.getElementById("listaDesplegableCategorias");
-            const ddl = document.getElementById("<%= ddlCategoria.ClientID %>");
-            if (!input || !lista) return;
+    const ddl = document.getElementById("<%= ddlCategoria.ClientID %>");
+    if (!input || !lista) return;
 
-            if (ddl && !input.value.trim()) ddl.value = "";
-            renderizarCategorias(input.value);
-            lista.style.display = "block";
-        }
+    if (ddl && !input.value.trim()) ddl.value = "";
+    renderizarCategorias(input.value);
+    lista.style.display = "block";
+}
 
-        document.addEventListener("click", function (e) {
-            const txtM = document.getElementById("txtBuscarMarca");
-            const lisM = document.getElementById("listaDesplegableMarcas");
-            if (txtM && lisM && !txtM.contains(e.target) && !lisM.contains(e.target)) {
-                lisM.style.display = "none";
-            }
+document.addEventListener("click", function (e) {
+    const txtM = document.getElementById("txtBuscarMarca");
+    const lisM = document.getElementById("listaDesplegableMarcas");
+    if (txtM && lisM && !txtM.contains(e.target) && !lisM.contains(e.target)) {
+        lisM.style.display = "none";
+    }
 
-            const txtC = document.getElementById("txtBuscarCategoria");
-            const lisC = document.getElementById("listaDesplegableCategorias");
-            if (txtC && lisC && !txtC.contains(e.target) && !lisC.contains(e.target)) {
-                lisC.style.display = "none";
-            }
-        });
-    </script>
+    const txtC = document.getElementById("txtBuscarCategoria");
+    const lisC = document.getElementById("listaDesplegableCategorias");
+    if (txtC && lisC && !txtC.contains(e.target) && !lisC.contains(e.target)) {
+        lisC.style.display = "none";
+    }
+});
+</script>
 
 </asp:Content>

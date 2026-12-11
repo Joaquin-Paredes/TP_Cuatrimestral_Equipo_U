@@ -8,16 +8,45 @@ using System.Web.UI.WebControls;
 using System.Web;
 using System.Collections.Generic;
 using System.Linq;
+using Gestión_Comercio_TP_Cuatrimestral_Equipo_U.Dominio;
 
 namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 {
     public partial class Productos : System.Web.UI.Page
     {
+        private bool EsAdministrador()
+        {
+            Usuario usuario = Session["Usuario"] as Usuario;
+            return usuario != null && usuario.EsAdmin;
+        }
+
+        private bool RequiereAdministrador()
+        {
+            if (EsAdministrador())
+                return true;
+
+            Response.Redirect("~/Default.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+            return false;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            bool esAdmin = EsAdministrador();
+
+            pnlGestionProducto.Visible = esAdmin;
+            pnlBuscarProductos.Visible = esAdmin;
+            chkVerInactivos.Visible = esAdmin;
+            dgvProductos.Columns[0].Visible = esAdmin;
+
+            if (!esAdmin)
+            {
+                pnlDetalleProducto.Visible = false;
+            }
+
             CargarDesplegables();
             if (!IsPostBack)
-            {       
+            {
                 CargarGrilla();
             }
         }
@@ -118,7 +147,8 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         private void CargarGrilla()
         {
-            int estado = chkVerInactivos.Checked ? 0 : 1;
+            bool esAdmin = EsAdministrador();
+            int estado = esAdmin && chkVerInactivos.Checked ? 0 : 1;
             string connString = ConfigurationManager.ConnectionStrings["ConexionDB"].ConnectionString;
 
             using (SqlConnection conn = new SqlConnection(connString))
@@ -151,16 +181,16 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 cmd.Parameters.Add("@Estado", SqlDbType.Bit).Value = estado;
 
                 cmd.Parameters.Add("@NombreDinamico", SqlDbType.VarChar, 100).Value =
-                txtBuscarNombreDinamico.Text.Trim();
+                    txtBuscarNombreDinamico.Text.Trim();
 
                 cmd.Parameters.Add("@Texto", SqlDbType.VarChar, 120).Value =
-                    txtBuscar.Text.Trim();
+                    esAdmin ? txtBuscar.Text.Trim() : "";
 
                 cmd.Parameters.Add("@MarcaCodigo", SqlDbType.VarChar, 20).Value =
-                    ddlFiltroMarca.SelectedValue;
+                    esAdmin ? ddlFiltroMarca.SelectedValue : "";
 
                 cmd.Parameters.Add("@CategoriaCodigo", SqlDbType.VarChar, 20).Value =
-                    ddlFiltroCategoria.SelectedValue;
+                    esAdmin ? ddlFiltroCategoria.SelectedValue : "";
 
                 SqlDataAdapter da = new SqlDataAdapter(cmd);
                 DataTable dt = new DataTable();
@@ -180,12 +210,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             OcultarDetalle();
             CargarGrilla();
         }
 
         protected void btnLimpiarFiltros_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             txtBuscar.Text = "";
             txtBuscarNombreDinamico.Text = "";
 
@@ -200,6 +236,9 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void dgvProductos_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             if (dgvProductos.SelectedDataKey == null)
                 return;
 
@@ -247,10 +286,11 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
                         if (ddlMarca.Items.FindByValue(marcaCodigo) != null)
                             ddlMarca.SelectedValue = marcaCodigo;
-                        ScriptManager.RegisterStartupScript(this, GetType(), "SyncCatalogosDetalle", "sincronizarInputsDesdeSelect();", true);
 
                         if (ddlCategoria.Items.FindByValue(categoriaCodigo) != null)
                             ddlCategoria.SelectedValue = categoriaCodigo;
+
+                        ScriptManager.RegisterStartupScript(this, GetType(), "SyncCatalogosDetalle", "sincronizarInputsDesdeSelect();", true);
 
                         lblDetalleCodigo.Text = reader["Codigo"].ToString();
                         lblDetalleNombre.Text = reader["Nombre"].ToString();
@@ -267,6 +307,7 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
         }
 
         private const int MaxStockPermitido = 1000000;
+
         private bool ValidarProducto(
             out decimal precio,
             out int stock,
@@ -333,9 +374,11 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             return true;
         }
 
-
         protected void btnAgregar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             decimal precio;
             int stock;
             int stockMinimo;
@@ -358,11 +401,10 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                 {
                     conn.Open();
 
-              
                     string consulta = @"
-                SELECT COUNT(1)
-                FROM dbo.Productos
-                WHERE Codigo = @Codigo";
+                        SELECT COUNT(1)
+                        FROM dbo.Productos
+                        WHERE Codigo = @Codigo";
 
                     SqlCommand cmdExiste = new SqlCommand(consulta, conn);
 
@@ -377,12 +419,11 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
                         return;
                     }
 
-                  
                     string query = @"
-                INSERT INTO dbo.Productos
-                (Codigo, Nombre, Precio, Stock, StockMinimo, MarcaCodigo, CategoriaCodigo)
-                VALUES
-                (@Codigo, @Nombre, @Precio, @Stock, @StockMinimo, @MarcaCodigo, @CategoriaCodigo)";
+                        INSERT INTO dbo.Productos
+                        (Codigo, Nombre, Precio, Stock, StockMinimo, MarcaCodigo, CategoriaCodigo)
+                        VALUES
+                        (@Codigo, @Nombre, @Precio, @Stock, @StockMinimo, @MarcaCodigo, @CategoriaCodigo)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -423,9 +464,11 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
             }
         }
 
-
         protected void btnModificar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             decimal precio;
             int stock;
             int stockMinimo;
@@ -492,6 +535,9 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void btnEliminar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             if (string.IsNullOrWhiteSpace(txtCodigoProducto.Text))
             {
                 MostrarMensaje("Seleccione un producto para eliminar.", false);
@@ -529,12 +575,18 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void chkVerInactivos_CheckedChanged(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             LimpiarControles();
             CargarGrilla();
         }
 
         protected void btnReactivar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             if (string.IsNullOrWhiteSpace(txtCodigoProducto.Text))
             {
                 MostrarMensaje("Seleccione un producto inactivo de la lista para reactivarlo.", false);
@@ -574,11 +626,14 @@ namespace Gestión_Comercio_TP_Cuatrimestral_Equipo_U
 
         protected void btnLimpiar_Click(object sender, EventArgs e)
         {
+            if (!RequiereAdministrador())
+                return;
+
             LimpiarControles();
             MostrarMensaje("", true);
         }
 
-        private void LimpiarControles() 
+        private void LimpiarControles()
         {
             txtCodigoProducto.Text = "";
             txtCodigoProducto.ReadOnly = false;

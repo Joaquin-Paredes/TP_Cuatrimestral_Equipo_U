@@ -357,6 +357,6 @@
                 lista.style.display = "none";
             }
         });
-    </script>
+</script>
 
 </asp:Content>
